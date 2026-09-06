@@ -36,21 +36,14 @@ PortfolioWebsite/
 
 ## Run Locally
 
-Because this is a static website, it can be opened directly in a browser by opening `index.html`.
+bash 
+''' 
 
-For a local development server, run one of these commands from the project directory:
-
-```bash
-# Python 3
-python3 -m http.server 8000
-```
 
 Then visit [http://localhost:8000](http://localhost:8000).
 
 If Node.js is installed, this also works:
 
-```bash
-npx serve .
-```
+
 
 
