@@ -36,8 +36,13 @@ PortfolioWebsite/
 
 ## Run Locally
 
-bash 
-''' 
+npm run dev
+# or
+yarn dev
+# or
+pnpm dev
+# or
+bun dev
 
 
 Then visit [http://localhost:8000](http://localhost:8000).
