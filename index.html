@@ -3,280 +3,309 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Adam Hussein Software Engineer</title>
-  <meta name="description" content="Portfolio of Adam Hussein, an aspiring software engineer." />
+  <title>Adam Hussein · Software Engineer</title>
+  <meta name="description" content="Adam Hussein, software engineering student at UTS and intern at Optik Consultancy, building asset management software for the Roads & Transport Directorate." />
+  <script>
+    // Apply saved theme before paint to avoid a flash
+    try {
+      const t = localStorage.getItem('theme');
+      if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+    } catch (e) {}
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
-  <div class="bg-grid"></div>
-  <div class="bg-glow"></div>
+  <a class="skip-link" href="#main">Skip to content</a>
 
   <header class="nav-wrap">
-    <nav class="nav container">
-      <a href="#home" class="logo">AH<span class="dot">.</span></a>
-      <button class="nav-toggle" id="navToggle" aria-label="Toggle menu" aria-expanded="false">
-        <span></span><span></span><span></span>
-      </button>
+    <nav class="nav container" aria-label="Main">
+      <a href="#home" class="logo">Adam Hussein</a>
       <ul class="nav-links" id="navLinks">
-        <li><a href="#about">About</a></li>
-        <li><a href="#skills">Skills</a></li>
-        <li><a href="#projects">Projects</a></li>
         <li><a href="#experience">Experience</a></li>
+        <li><a href="#projects">Projects</a></li>
+        <li><a href="#skills">Skills</a></li>
         <li><a href="#contact">Contact</a></li>
       </ul>
-      <a href="#contact" class="btn btn-small nav-cta">Get in touch</a>
+      <div class="nav-tools">
+        <button class="icon-btn" id="themeToggle" aria-label="Switch colour theme">
+          <svg class="i-sun" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></g></svg>
+          <svg class="i-moon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1Z"/></svg>
+        </button>
+        <a href="assets/adam-hussein-resume.pdf" class="btn btn-small" download>Resume</a>
+        <button class="icon-btn nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks">
+          <span></span><span></span>
+        </button>
+      </div>
     </nav>
   </header>
 
-  <main>
+  <main id="main">
     <!-- HERO -->
     <section id="home" class="hero container">
-      <p class="eyebrow reveal">
-        <span class="pulse-dot"></span> Open to Summer 2027 internships
-      </p>
-      <h1 class="reveal">
-        Hi, I'm <span class="accent">Adam Hussein</span>.<br />
-        I build things with code.
-      </h1>
-      <p class="hero-sub reveal">
-        <span class="sep"></span>Aspiring software engineer focused on
-        <span class="highlight">full-stack development</span>,
-        <span class="highlight">clean systems</span>, and
-        <span class="highlight">solving real problems</span>.
-        Currently sharpening my skills in web development, algorithms, and building projects that actually ship.
-      </p>
-      <div class="hero-actions reveal">
-        <a href="#projects" class="btn btn-primary">View my work</a>
-        <a href="assets/adam-hussein-resume.pdf" class="btn btn-ghost" download>Download Resume</Rp></a>
+      <div class="hero-intro">
+        <p class="pill" style="--i:0"><span class="dot" aria-hidden="true"></span>Open to graduate roles from mid-2027</p>
+        <h1 style="--i:1">Adam<br />Hussein</h1>
+        <p class="hero-sub" style="--i:2">
+          Software engineer in Sydney, building full-stack apps and the systems behind them.
+        </p>
+        <div class="hero-actions" style="--i:3">
+          <a href="#projects" class="btn btn-primary">See my projects</a>
+          <a href="https://github.com/adamhussein1" class="btn btn-ghost" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 .5C5.73.5.98 5.24.98 11.52c0 5.02 3.26 9.28 7.77 10.78.57.1.78-.25.78-.55 0-.27-.01-1.16-.02-2.11-3.16.69-3.83-1.34-3.83-1.34-.52-1.31-1.26-1.66-1.26-1.66-1.03-.7.08-.69.08-.69 1.14.08 1.74 1.17 1.74 1.17 1.01 1.73 2.65 1.23 3.3.94.1-.74.4-1.23.72-1.51-2.52-.29-5.17-1.26-5.17-5.62 0-1.24.44-2.26 1.17-3.05-.12-.29-.51-1.46.11-3.04 0 0 .96-.31 3.15 1.16a10.9 10.9 0 0 1 5.74 0c2.19-1.47 3.15-1.16 3.15-1.16.62 1.58.23 2.75.11 3.04.73.79 1.17 1.81 1.17 3.05 0 4.37-2.65 5.33-5.18 5.61.41.35.77 1.04.77 2.11 0 1.52-.01 2.75-.01 3.12 0 .3.2.66.79.55A11.03 11.03 0 0 0 23 11.52C23 5.24 18.27.5 12 .5Z"/></svg>
+            GitHub
+          </a>
+        </div>
       </div>
-      <div class="hero-socials reveal">
-        <a href="https://github.com/adamhussein1" target="_blank" rel="noopener" aria-label="GitHub">
-          <svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColour" d="M12 .5C5.73.5.98 5.24.98 11.52c0 5.02 3.26 9.28 7.77 10.78.57.1.78-.25.78-.55 0-.27-.01-1.16-.02-2.11-3.16.69-3.83-1.34-3.83-1.34-.52-1.31-1.26-1.66-1.26-1.66-1.03-.7.08-.69.08-.69 1.14.08 1.74 1.17 1.74 1.17 1.01 1.73 2.65 1.23 3.3.94.1-.74.4-1.23.72-1.51-2.52-.29-5.17-1.26-5.17-5.62 0-1.24.44-2.26 1.17-3。
-        <a href="mailto:adam.hussein231@gmail.com" aria-label="Email">
-          <svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColour" d="M2 5.5A1.5 1.5 0 0 1 3.5 4h17A1.5 1.5 0 0 1 22 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-17A1.5 1.5 0 0 1 2 18.5v-13Zm2.2.5 7.3 5.47a.75.75 0 0 0 .9 0L19.8 6H4.2Z"/></svg>
-        </a>
-      </div>
+
+      <aside class="hero-side" aria-label="Right now">
+        <article class="now-card" style="--i:2">
+          <div class="now-head">
+            <span class="now-label"><span class="dot" aria-hidden="true"></span>Currently</span>
+            <span class="now-dates">Nov 2026 – Present</span>
+          </div>
+          <div class="org">
+            <span class="org-mark" aria-hidden="true">O</span>
+            <div>
+              <p class="org-name">Optik Consultancy</p>
+              <p class="org-role">Software Engineering Intern</p>
+            </div>
+          </div>
+          <p class="now-desc">
+            Building an asset management system for the Roads &amp; Transport Directorate, a partnership
+            between IPWEA and LGNSW.
+          </p>
+        </article>
+        <div class="mini-row" style="--i:3">
+          <div class="mini">
+            <span class="mini-label">Sydney</span>
+            <span class="mini-value" id="clock">AEDT</span>
+          </div>
+          <div class="mini">
+            <span class="mini-label">Studying</span>
+            <span class="mini-value">B.Eng Software, UTS</span>
+          </div>
+        </div>
+      </aside>
     </section>
 
     <!-- ABOUT -->
-    <section id="about" class="section container">
-      <p class="section-tag reveal">01 · About</p>
-      <div class="about-grid">
-        <div class="reveal">
-          <h2 class="section-title">A bit about me</h2>
-          <p class="about-text">
-            I'm a Software Engineering student passionate about building software that's both functional and thoughtfully
-            designed. I enjoy the full process from sketching out an idea, to architecting it, to shipping something
-            people can actually use. Outside of coursework, I spend my time building side projects, contributing to
-            open source, and competing in the occasional hackathon.
+    <section id="about" class="section container about">
+      <h2 class="section-title">About</h2>
+      <div class="about-body">
+        <p class="lead">
+          I like the whole arc of building software: sketching an idea, designing the system, and shipping
+          something people actually use.
+        </p>
+        <div class="about-cols">
+          <p>
+            I'm in my final year of Software Engineering at UTS (WAM 70.88). Since November 2026 I've been
+            interning at Optik Consultancy, where I'm helping build an asset management system for the Roads
+            &amp; Transport Directorate.
           </p>
-          <p class="about-text">
-            I'm currently looking for internship and new-grad opportunities where I can keep learning from experienced
-            engineers while contributing real value from day one.
+          <p>
+            Outside of coursework I build side projects, contribute to open source, and enter the occasional
+            hackathon. I'm most interested in full-stack development, systems and AI/ML. Away from the keyboard:
+            chess, the gym and gaming.
           </p>
-          <div class="about-facts">
-            <div class="fact">
-              <span class="fact-label">Education</span>
-              <span class="fact-value">B.S. Software Engineering, University of Technology, Sydney — Mid 2027</span>
-            </div>
-            <div class="fact">
-              <span class="fact-label">Location</span>
-              <span class="fact-value">Sydney, Australia</span>
-            </div>
-            <div class="fact">
-              <span class="fact-label">Focus</span>
-              <span class="fact-value">Full-stack development, systems, AI/ML</span>
-            </div>
-          </div>
         </div>
-        <div class="about-card reveal">
-          <div class="terminal">
-            <div class="terminal-bar">
-              <span></span><span></span><span></span>
-              <span class="terminal-title">about.js</span>
-            </div>
-            <pre class="terminal-body"><code><span class="tk-kw">const</span> <span class="tk-var">Adam</span> = {
-  <span class="tk-key">role</span>: <span class="tk-str">"Software Engineering Student"</span>,
-  <span class="tk-key">stack</span>: [<span class="tk-str">"JS"</span>, <span class="tk-str">"Python"</span>, <span class="tk-str">"Java"</span>, <span class="tk-str">"React"</span>],
-  <span class="tk-key">learning</span>: <span class="tk-str">"everything, always"</span>,
-  <span class="tk-key">hobbies</span>: [<span class="tk-str">"chess"</span>, <span class="tk-str">"gym"</span>, <span class="tk-str">"gaming"</span>],
-  <span class="tk-key">available</span>: <span class="tk-bool">true</span>,
-};</code></pre>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- SKILLS -->
-    <section id="skills" class="section container">
-      <p class="section-tag reveal">02 · Skills</p>
-      <h2 class="section-title reveal">Tools & technologies</h2>
-      <div class="skills-grid">
-        <div class="skill-card reveal">
-          <h3>Languages</h3>
-          <div class="chips">
-            <span class="chip">Python</span>
-            <span class="chip">JavaScript</span>
-            <span class="chip">TypeScript</span>
-            <span class="chip">Java</span>
-            <span class="chip">C++</span>
-            <span class="chip">SQL</span>
-          </div>
-        </div>
-        <div class="skill-card reveal">
-          <h3>Frontend</h3>
-          <div class="chips">
-            <span class="chip">React</span>
-            <span class="chip">HTML/CSS</span>
-            <span class="chip">Tailwind</span>
-            <span class="chip">Next.js</span>
-          </div>
-        </div>
-        <div class="skill-card reveal">
-          <h3>Backend</h3>
-          <div class="chips">
-            <span class="chip">Node.js</span>
-            <span class="chip">Express</span>
-            <span class="chip">REST APIs</span>
-            <span class="chip">PostgreSQL</span>
-            <span class="chip">MongoDB</span>
-          </div>
-        </div>
-        <div class="skill-card reveal">
-          <h3>Tools & platforms</h3>
-          <div class="chips">
-            <span class="chip">Git/GitHub</span>
-            <span class="chip">Docker</span>
-            <span class="chip">Linux</span>
-            <span class="chip">AWS</span>
-            <span class="chip">Figma</span>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- PROJECTS -->
-    <section id="projects" class="section container">
-      <p class="section-tag reveal">03 · Projects</p>
-      <h2 class="section-title reveal">Things I've built</h2>
-      <div class="projects-grid">
-        <article class="project-card reveal">
-          <div class="project-top">
-            <span class="project-icon">◆</span>
-          </div>
-          <h3>Convene — Collaborative Web Application</h3>
-          <p>A web app that helps groups find practical meeting locations that are fairly equidistant for every
-          participant. Built collaboratively across frontend and backend, deployed with Vercel and Supabase SQL,
-          and developed through GitHub issues and pull requests with a team. In progress.</p>
-          <div class="chips">
-            <span class="chip chip-sm">React</span>
-            <span class="chip chip-sm">Node.js</span>
-            <span class="chip chip-sm">Vercel</span>
-            <span class="chip chip-sm">Supabase SQL</span>
-          </div>
-        </article>
-
-        <article class="project-card reveal">
-          <div class="project-top">
-            <span class="project-icon">◆</span>
-            <div class="project-links">
-              <a href="https://github.com/adamhussein1/Hospital-Management-System-" target="_blank" rel="noopener" aria-label="View code">Code</a>
-            </div>
-          </div>
-          <h3>Hospital Management System</h3>
-          <p>A role-based console application supporting Administrator, Doctor, and Patient workflows — patient
-          registration, doctor assignment, appointment booking, and appointment history — built with
-          object-oriented design and file-based persistence.</p>
-          <div class="chips">
-            <span class="chip chip-sm">C#</span>
-            <span class="chip chip-sm">.NET 8</span>
-          </div>
-        </article>
-
-        <article class="project-card reveal">
-          <div class="project-top">
-            <span class="project-icon">◆</span>
-            <div class="project-links">
-              <a href="https://github.com/adamhussein1/PetCareOrganiserApp" target="_blank" rel="noopener" aria-label="View code">Code</a>
-            </div>
-          </div>
-          <h3>Pet Care Organiser</h3>
-          <p>A desktop pet-care management app built with a team. Developed the care schedule and veterinary
-          history features, and contributed to the shared dashboard and navigation, with local data persistence
-          and NUnit tests for reliability.</p>
-          <div class="chips">
-            <span class="chip chip-sm">C#</span>
-            <span class="chip chip-sm">.NET 8</span>
-            <span class="chip chip-sm">Windows Forms</span>
-            <span class="chip chip-sm">EF Core</span>
-            <span class="chip chip-sm">SQLite</span>
-          </div>
-        </article>
       </div>
     </section>
 
     <!-- EXPERIENCE -->
     <section id="experience" class="section container">
-      <p class="section-tag reveal">04 · Experience</p>
-      <h2 class="section-title reveal">Where I've worked & studied</h2>
-      <div class="timeline">
-        <div class="timeline-item reveal">
-          <div class="timeline-dot"></div>
-          <div class="timeline-content">
-            <span class="timeline-date">September 2024 — Present</span>
-            <h3>Aquatic Centre Supervisor — Royal Life Saving</h3>
-            <p>Supervised operations across two pools, including swim school programs and external pool users.
-            Led and coordinated a team of more than 10 staff members, monitored pool areas, and enforced safety
-            procedures while maintaining a safe, well-organised environment.</p>
+      <h2 class="section-title">Experience</h2>
+      <ol class="xp">
+        <li class="xp-item is-current">
+          <p class="xp-dates">Nov 2026 – Present</p>
+          <div class="xp-main">
+            <h3>Software Engineering Intern <span class="badge">Current</span></h3>
+            <p class="xp-org">Optik Consultancy</p>
+            <p class="xp-desc">Building an asset management system for the Roads &amp; Transport Directorate, a
+            partnership between IPWEA and LGNSW.</p>
           </div>
-        </div>
-        <div class="timeline-item reveal">
-          <div class="timeline-dot"></div>
-          <div class="timeline-content">
-            <span class="timeline-date">February 2022 — Present</span>
-            <h3>Swim Teacher / Pool Lifeguard — Royal Life Saving</h3>
-            <p>Delivered swimming lessons to students across different ages and ability levels, maintaining a safe
-            and supportive learning environment while following aquatic safety procedures.</p>
+        </li>
+        <li class="xp-item">
+          <p class="xp-dates">Sep 2024 – Present</p>
+          <div class="xp-main">
+            <h3>Aquatic Centre Supervisor</h3>
+            <p class="xp-org">Royal Life Saving</p>
+            <p class="xp-desc">Supervise operations across two pools, including swim school programs and external
+            pool users. Lead a team of more than 10 staff, monitor pool areas and enforce safety procedures.</p>
           </div>
-        </div>
-        <div class="timeline-item reveal">
-          <div class="timeline-dot"></div>
-          <div class="timeline-content">
-            <span class="timeline-date">Expected mid-2027</span>
-            <h3>B.Eng in Software Engineering — University of Technology Sydney</h3>
-            <p>WAM: 70.88. Relevant coursework: Software Engineering, Object-Oriented Programming, Data Structures
-            & Algorithms, Database Systems, Web Development, Computer Networks.</p>
+        </li>
+        <li class="xp-item">
+          <p class="xp-dates">Feb 2022 – Present</p>
+          <div class="xp-main">
+            <h3>Swim Teacher &amp; Pool Lifeguard</h3>
+            <p class="xp-org">Royal Life Saving</p>
+            <p class="xp-desc">Teach swimming to students across ages and ability levels, keeping lessons safe and
+            supportive while following aquatic safety procedures.</p>
           </div>
-        </div>
+        </li>
+        <li class="xp-item">
+          <p class="xp-dates">Finishing mid-2027</p>
+          <div class="xp-main">
+            <h3>B.Eng in Software Engineering</h3>
+            <p class="xp-org">University of Technology Sydney</p>
+            <p class="xp-desc">Coursework includes Software Engineering, Object-Oriented Programming, Data
+            Structures &amp; Algorithms, Database Systems, Web Development and Computer Networks.</p>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <!-- PROJECTS -->
+    <section id="projects" class="section container">
+      <h2 class="section-title">Projects</h2>
+      <div class="projects">
+
+        <article class="project project-feature">
+          <div class="project-art art-convene" aria-hidden="true">
+            <svg viewBox="0 0 400 240" preserveAspectRatio="xMidYMid slice">
+              <g class="streets">
+                <path d="M0 60H400M0 130H400M0 200H400M70 0V240M170 0V240M270 0V240M350 0V240"/>
+                <path d="M0 230L230 0M120 240L360 0" />
+              </g>
+              <g class="routes">
+                <path d="M70 60 L170 130" />
+                <path d="M350 60 L270 130 L190 130" />
+                <path d="M120 200 L170 140" />
+              </g>
+              <g class="pins">
+                <circle cx="70" cy="60" r="9"/><circle cx="350" cy="60" r="9"/><circle cx="120" cy="200" r="9"/>
+              </g>
+              <g class="meet">
+                <circle cx="178" cy="132" r="26" class="meet-ring"/>
+                <circle cx="178" cy="132" r="12"/>
+              </g>
+            </svg>
+          </div>
+          <div class="project-body">
+            <div class="project-top">
+              <h3>Convene</h3>
+              <span class="badge badge-soft">Team project</span>
+            </div>
+            <p>A collaborative web app that helps groups find meeting spots that are fair for everyone to reach.
+            Built by a team across frontend and backend, deployed on Vercel with a Supabase SQL database, and
+            developed through GitHub issues and pull requests.</p>
+            <ul class="tags">
+              <li>React</li><li>Node.js</li><li>Vercel</li><li>Supabase SQL</li>
+            </ul>
+            <a class="project-link" href="https://github.com/mete-acehan/2026SIS_Group24" target="_blank" rel="noopener">View code on GitHub</a>
+          </div>
+        </article>
+
+        <article class="project">
+          <div class="project-art art-hospital" aria-hidden="true">
+            <svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMid slice">
+              <g class="roles">
+                <rect x="28" y="40" width="92" height="28" rx="14"/>
+                <rect x="28" y="84" width="92" height="28" rx="14"/>
+                <rect x="28" y="128" width="92" height="28" rx="14"/>
+              </g>
+              <g class="cal">
+                <rect x="150" y="28" width="222" height="144" rx="12" class="cal-frame"/>
+                <path d="M150 62H372" class="cal-line"/>
+                <g class="cal-cells">
+                  <rect x="166" y="76" width="34" height="22" rx="5"/><rect x="208" y="76" width="34" height="22" rx="5" class="on"/><rect x="250" y="76" width="34" height="22" rx="5"/><rect x="292" y="76" width="34" height="22" rx="5"/><rect x="334" y="76" width="24" height="22" rx="5"/>
+                  <rect x="166" y="106" width="34" height="22" rx="5"/><rect x="208" y="106" width="34" height="22" rx="5"/><rect x="250" y="106" width="34" height="22" rx="5" class="on"/><rect x="292" y="106" width="34" height="22" rx="5"/><rect x="334" y="106" width="24" height="22" rx="5"/>
+                  <rect x="166" y="136" width="34" height="22" rx="5" class="on"/><rect x="208" y="136" width="34" height="22" rx="5"/><rect x="250" y="136" width="34" height="22" rx="5"/><rect x="292" y="136" width="34" height="22" rx="5" class="on"/><rect x="334" y="136" width="24" height="22" rx="5"/>
+                </g>
+              </g>
+            </svg>
+          </div>
+          <div class="project-body">
+            <div class="project-top"><h3>Hospital Management System</h3></div>
+            <p>A role-based console app for administrators, doctors and patients: registration, doctor
+            assignment, appointment booking and history, built with object-oriented design and file-based
+            persistence.</p>
+            <ul class="tags"><li>C#</li><li>.NET 8</li></ul>
+            <a class="project-link" href="https://github.com/adamhussein1/Hospital-Management-System-" target="_blank" rel="noopener">View code on GitHub</a>
+          </div>
+        </article>
+
+        <article class="project">
+          <div class="project-art art-pet" aria-hidden="true">
+            <svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMid slice">
+              <g class="paw">
+                <ellipse cx="80" cy="118" rx="26" ry="22"/>
+                <circle cx="50" cy="84" r="10"/><circle cx="70" cy="70" r="10"/><circle cx="92" cy="70" r="10"/><circle cx="112" cy="84" r="10"/>
+              </g>
+              <g class="list">
+                <rect x="160" y="36" width="210" height="34" rx="10"/>
+                <rect x="160" y="82" width="210" height="34" rx="10"/>
+                <rect x="160" y="128" width="210" height="34" rx="10"/>
+              </g>
+              <g class="checks">
+                <circle cx="182" cy="53" r="8" class="done"/><circle cx="182" cy="99" r="8" class="done"/><circle cx="182" cy="145" r="8"/>
+              </g>
+              <g class="bars">
+                <rect x="200" y="49" width="110" height="8" rx="4"/><rect x="200" y="95" width="80" height="8" rx="4"/><rect x="200" y="141" width="128" height="8" rx="4"/>
+              </g>
+            </svg>
+          </div>
+          <div class="project-body">
+            <div class="project-top"><h3>Pet Care Organiser</h3></div>
+            <p>A desktop app for managing pet care, built with a team. I built the care schedule and veterinary
+            history features and worked on the shared dashboard and navigation, with NUnit tests.</p>
+            <ul class="tags"><li>C#</li><li>.NET 8</li><li>Windows Forms</li><li>EF Core</li><li>SQLite</li></ul>
+            <a class="project-link" href="https://github.com/adamhussein1/PetCareOrganiserApp" target="_blank" rel="noopener">View code on GitHub</a>
+          </div>
+        </article>
       </div>
     </section>
 
+    <!-- SKILLS -->
+    <section id="skills" class="section container">
+      <h2 class="section-title">Skills</h2>
+      <dl class="skills">
+        <div class="skill">
+          <dt>Languages</dt>
+          <dd>Python, JavaScript, TypeScript, Java, C#, C++, SQL</dd>
+        </div>
+        <div class="skill">
+          <dt>Frontend</dt>
+          <dd>React, Next.js, Tailwind, HTML &amp; CSS</dd>
+        </div>
+        <div class="skill">
+          <dt>Backend &amp; data</dt>
+          <dd>Node.js, Express, REST APIs, .NET, PostgreSQL, MongoDB, Supabase, SQLite</dd>
+        </div>
+        <div class="skill">
+          <dt>Tools</dt>
+          <dd>Git &amp; GitHub, Docker, Linux, AWS, Vercel, Figma</dd>
+        </div>
+      </dl>
+    </section>
+
     <!-- CONTACT -->
-    <section id="contact" class="section container contact-section">
-      <p class="section-tag reveal">05 · Contact</p>
-      <h2 class="section-title reveal">Let's build something together</h2>
-      <p class="contact-sub reveal">
-        I'm actively looking for internship opportunities and always happy to chat about software, projects, or just
-        say hi. Reach out I'll get back to you as soon as I can.
-      </p>
-      <div class="contact-actions reveal">
-        <a href="mailto:adam.hussein231@gmail.com" class="btn btn-primary">Say hello →</a>
-      </div>
-      <div class="contact-links reveal">
-        <a href="https://github.com/adamhussein1" target="_blank" rel="noopener">GitHub</a>
-        <a href="mailto:adam.hussein231@gmail.com">Email</a>
+    <section id="contact" class="section container">
+      <div class="contact">
+        <h2 class="contact-title">Let's talk</h2>
+        <p class="contact-sub">
+          I'm open to graduate software engineering roles from mid-2027, and always happy to talk about projects.
+          Email is the quickest way to reach me.
+        </p>
+        <div class="email-row">
+          <a class="email" href="mailto:adam.hussein231@gmail.com">adam.hussein231@gmail.com</a>
+          <button class="btn btn-ghost copy-btn" id="copyEmail" data-email="adam.hussein231@gmail.com">Copy email</button>
+        </div>
+        <div class="contact-links">
+          <a href="https://github.com/adamhussein1" target="_blank" rel="noopener">GitHub</a>
+          <a href="assets/adam-hussein-resume.pdf" download>Download resume</a>
+        </div>
       </div>
     </section>
   </main>
 
   <footer class="footer">
     <div class="container footer-inner">
-      <span>© <span id="year"></span> Adam Hussein. All rights reserved.</span>
-      <a href="#home" class="back-top">Back to top ↑</a>
+      <span>© <span id="year"></span> Adam Hussein</span>
+      <a href="#home">Back to top</a>
     </div>
   </footer>
 

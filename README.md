@@ -1,14 +1,16 @@
 # Adam Hussein - Portfolio Website
 
-A responsive, single-page portfolio website for Adam Hussein, a software engineering student and aspiring software engineer. The site presents personal information, technical skills, selected projects, experience, and contact links in a dark, developer-focused interface.
+A responsive, single-page portfolio website for Adam Hussein, a software engineering student and aspiring software engineer. The site presents personal information, technical skills, selected projects, experience, and contact links in a clean, modern layout with light and dark themes.
 
 ## Features
 
 - Responsive layout for desktop and mobile screens
 - Sticky navigation with a mobile menu toggle
 - Smooth scrolling between page sections
-- Scroll-triggered reveal animations
-- Sections for About, Skills, Projects, Experience, and Contact
+- Light / dark theme toggle (follows system setting by default)
+- Live Sydney clock and copy-email button
+- Active-section highlighting in the nav
+- Sections for About, Experience, Projects, Skills, and Contact
 - Downloadable resume link
 - Automatic copyright year in the footer
 - No build tools, frameworks, or package installation required
@@ -18,7 +20,7 @@ A responsive, single-page portfolio website for Adam Hussein, a software enginee
 - HTML5
 - CSS3
 - Vanilla JavaScript
-- Google Fonts: Space Grotesk and JetBrains Mono
+- Google Fonts: Bricolage Grotesque and Geist
 
 ## Project Structure
 
@@ -26,11 +28,12 @@ A responsive, single-page portfolio website for Adam Hussein, a software enginee
 PortfolioWebsite/
 ├── index.html          # Main portfolio page and content
 ├── assets/
-│   └── resume-placeholder.pdf
+│   ├── adam-hussein-resume.pdf
+│   └── favicon.svg
 ├── css/
 │   └── style.css       # Layout, responsive styles, and visual design
 ├── js/
-│   └── main.js         # Navigation, reveal animations, and footer year
+│   └── main.js         # Navigation, active-section highlight, and footer year
 └── README.md
 ```
 
@@ -45,10 +48,4 @@ pnpm dev
 bun dev
 
 
-Then visit [http://localhost:8000](http://localhost:8000).
-
-If Node.js is installed, this also works:
-
-
-
-
+Then visit [http://localhost:3001](http://localhost:3001).
