@@ -29,7 +29,7 @@ A responsive, single-page portfolio website for Adam Hussein, a software enginee
 
 ## Project Structure
 
-[![Architecture diagram](https://gitdiagram.com/diagram-badge.svg)](https://gitdiagram.com/adamhussein1/portfoliowebsite?utm_source=readme&utm_medium=badge)
+[![Architecture diagram of adamhussein1/portfoliowebsite](https://gitdiagram.com/adamhussein1/portfoliowebsite/diagram.png)](https://gitdiagram.com/adamhussein1/portfoliowebsite?utm_source=readme&utm_medium=picture)
 
 ```text
 PortfolioWebsite/
