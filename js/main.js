@@ -114,10 +114,16 @@ const ago = (date) => {
   return 'just now';
 };
 
+// GitHub's own colours for the languages these repos are likely to use
+const LANG_COLORS = {
+  TypeScript: '#3178c6', JavaScript: '#f1e05a', 'C#': '#178600', C: '#555555', 'C++': '#f34b7d',
+  Java: '#b07219', Python: '#3572a5', Rust: '#dea584', HTML: '#e34c26', CSS: '#663399',
+};
+
 async function loadRepo(el) {
   const repo = el.dataset.repo;
   const branch = el.dataset.branch;
-  const key = `gh:${repo}:${branch || ''}`;
+  const key = `gh2:${repo}:${branch || ''}`;
   let data;
   try {
     const cached = JSON.parse(localStorage.getItem(key) || 'null');
@@ -125,22 +131,41 @@ async function loadRepo(el) {
   } catch (e) {}
 
   if (!data) {
-    const url = `https://api.github.com/repos/${repo}/commits?per_page=1${branch ? `&sha=${encodeURIComponent(branch)}` : ''}`;
-    const res = await fetch(url, { headers: { Accept: 'application/vnd.github+json' } });
-    if (!res.ok) return; // rate-limited or unavailable: leave the line hidden
-    const [c] = await res.json();
+    const api = `https://api.github.com/repos/${repo}`;
+    const opts = { headers: { Accept: 'application/vnd.github+json' } };
+    const [commitsRes, langsRes] = await Promise.all([
+      fetch(`${api}/commits?per_page=1${branch ? `&sha=${encodeURIComponent(branch)}` : ''}`, opts),
+      fetch(`${api}/languages`, opts).catch(() => null),
+    ]);
+    if (!commitsRes.ok) return; // rate-limited or unavailable: leave the line hidden
+    const [c] = await commitsRes.json();
     if (!c) return;
     data = {
       message: c.commit.message.split('\n')[0],
       date: c.commit.committer?.date || c.commit.author.date,
       url: c.html_url,
     };
+    // Languages come back as { name: bytes }; keep the biggest and its share
+    if (langsRes && langsRes.ok) {
+      const langs = Object.entries(await langsRes.json());
+      const total = langs.reduce((sum, [, bytes]) => sum + bytes, 0);
+      const [name, bytes] = langs.sort((a, b) => b[1] - a[1])[0] || [];
+      if (name && total) data.lang = { name, pct: Math.round((bytes / total) * 100) };
+    }
     try { localStorage.setItem(key, JSON.stringify({ at: Date.now(), data })); } catch (e) {}
   }
 
   const when = new Date(data.date);
   const recent = Date.now() - when < 30 * 86400000;
   el.innerHTML = '';
+  if (data.lang) {
+    const lang = document.createElement('span');
+    lang.className = 'gh-lang';
+    lang.title = `Most of the code is ${data.lang.name}`;
+    lang.style.setProperty('--lang', LANG_COLORS[data.lang.name] || 'var(--text-3)');
+    lang.textContent = `${data.lang.name} ${data.lang.pct}%`;
+    el.append(lang);
+  }
   const dot = document.createElement('span');
   dot.className = 'gh-dot' + (recent ? ' is-recent' : '');
   const time = document.createElement('time');

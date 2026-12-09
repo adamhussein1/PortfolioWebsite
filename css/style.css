@@ -477,17 +477,22 @@ button { font: inherit; color: inherit; }
 /* Live GitHub activity */
 .gh-live {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 6px 8px;
   max-width: 100%;
   font-size: 0.86rem;
   color: var(--text-3);
 }
 .gh-live[hidden] { display: none; }
+.gh-lang { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; margin-right: 6px; color: var(--text-2); font-weight: 500; }
+.gh-lang::before { content: ''; width: 9px; height: 9px; border-radius: 3px; background: var(--lang); }
 .gh-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--text-3); flex-shrink: 0; }
 .gh-dot.is-recent { background: var(--ok); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 20%, transparent); }
 .gh-live time { flex-shrink: 0; }
 .gh-commit {
+  flex: 1 1 140px;
+  max-width: max-content;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
