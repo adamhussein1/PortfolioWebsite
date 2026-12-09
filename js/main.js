@@ -102,5 +102,62 @@ copyBtn.addEventListener('click', async () => {
   }
 });
 
+// Live GitHub activity on project cards (cached for 15 minutes to stay well
+// under GitHub's 60 requests/hour limit for visitors without a login)
+const ago = (date) => {
+  const rtf = new Intl.RelativeTimeFormat('en', { numeric: 'auto' });
+  const secs = (date - Date.now()) / 1000;
+  const units = [['year', 31536000], ['month', 2592000], ['week', 604800], ['day', 86400], ['hour', 3600], ['minute', 60]];
+  for (const [unit, size] of units) {
+    if (Math.abs(secs) >= size) return rtf.format(Math.round(secs / size), unit);
+  }
+  return 'just now';
+};
+
+async function loadRepo(el) {
+  const repo = el.dataset.repo;
+  const branch = el.dataset.branch;
+  const key = `gh:${repo}:${branch || ''}`;
+  let data;
+  try {
+    const cached = JSON.parse(localStorage.getItem(key) || 'null');
+    if (cached && Date.now() - cached.at < 15 * 60 * 1000) data = cached.data;
+  } catch (e) {}
+
+  if (!data) {
+    const url = `https://api.github.com/repos/${repo}/commits?per_page=1${branch ? `&sha=${encodeURIComponent(branch)}` : ''}`;
+    const res = await fetch(url, { headers: { Accept: 'application/vnd.github+json' } });
+    if (!res.ok) return; // rate-limited or unavailable: leave the line hidden
+    const [c] = await res.json();
+    if (!c) return;
+    data = {
+      message: c.commit.message.split('\n')[0],
+      date: c.commit.committer?.date || c.commit.author.date,
+      url: c.html_url,
+    };
+    try { localStorage.setItem(key, JSON.stringify({ at: Date.now(), data })); } catch (e) {}
+  }
+
+  const when = new Date(data.date);
+  const recent = Date.now() - when < 30 * 86400000;
+  el.innerHTML = '';
+  const dot = document.createElement('span');
+  dot.className = 'gh-dot' + (recent ? ' is-recent' : '');
+  const time = document.createElement('time');
+  time.dateTime = data.date;
+  time.title = when.toLocaleString('en-AU');
+  time.textContent = `Updated ${ago(when)}`;
+  const link = document.createElement('a');
+  link.className = 'gh-commit';
+  link.href = data.url;
+  link.target = '_blank';
+  link.rel = 'noopener';
+  link.textContent = data.message;
+  link.setAttribute('aria-label', `Latest commit: ${data.message}`);
+  el.append(dot, time, link);
+  el.hidden = false;
+}
+document.querySelectorAll('.gh-live[data-repo]').forEach((el) => loadRepo(el).catch(() => {}));
+
 // Footer year
 document.getElementById('year').textContent = new Date().getFullYear();

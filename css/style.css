@@ -473,6 +473,33 @@ button { font: inherit; color: inherit; }
   border-bottom: 1px solid transparent;
 }
 .project-link:hover { border-bottom-color: currentColor; }
+
+/* Live GitHub activity */
+.gh-live {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  font-size: 0.86rem;
+  color: var(--text-3);
+}
+.gh-live[hidden] { display: none; }
+.gh-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--text-3); flex-shrink: 0; }
+.gh-dot.is-recent { background: var(--ok); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 20%, transparent); }
+.gh-live time { flex-shrink: 0; }
+.gh-commit {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-2);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.8rem;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--surface-2);
+}
+.gh-commit:hover { color: var(--accent); }
 .project-links { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 4px; }
 .project-links .project-link { margin-top: 0; }
 .btn-demo { min-height: 40px; padding: 6px 18px; font-size: 0.92rem; }
