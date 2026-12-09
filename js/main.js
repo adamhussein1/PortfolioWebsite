@@ -1,4 +1,40 @@
 const root = document.documentElement;
+
+// Intro: cycle "hello" through several languages, then lift the panel
+const intro = document.getElementById('intro');
+if (root.classList.contains('intro-on')) {
+  const wordEl = document.getElementById('introWord');
+  const words = ['Hello', 'Bonjour', 'Hola', 'Ciao', 'Hallo', 'Olá', 'नमस्ते', 'こんにちは', '안녕하세요', 'مرحبا'];
+  let i = 0;
+  let timer;
+  let finished = false;
+
+  const finish = () => {
+    if (finished) return;
+    finished = true;
+    clearTimeout(timer);
+    try { sessionStorage.setItem('introSeen', '1'); } catch (e) {}
+    root.classList.remove('intro-playing');   // hero entrance starts as the panel lifts
+    intro.classList.add('leave');
+    const done = () => root.classList.remove('intro-on');
+    intro.addEventListener('transitionend', done, { once: true });
+    setTimeout(done, 1200);                     // fallback if transitionend never fires
+  };
+
+  const next = () => {
+    i += 1;
+    if (i >= words.length) { timer = setTimeout(finish, 250); return; }
+    wordEl.classList.add('swap');               // restart the fade-in for each word
+    void wordEl.offsetWidth;
+    wordEl.textContent = words[i];
+    wordEl.classList.remove('swap');
+    timer = setTimeout(next, i === words.length - 1 ? 350 : 150);
+  };
+
+  timer = setTimeout(next, 550);                // hold the first "Hello" a little longer
+  intro.addEventListener('click', finish);
+  document.addEventListener('keydown', finish, { once: true });
+}
 const navWrap = document.querySelector('.nav-wrap');
 const navToggle = document.getElementById('navToggle');
 const navLinks = document.querySelectorAll('.nav-links a');

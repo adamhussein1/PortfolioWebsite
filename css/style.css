@@ -105,6 +105,51 @@ button { font: inherit; color: inherit; }
 }
 
 /* ==========================================================
+   Intro: "hello" in several languages, then the panel lifts
+   ========================================================== */
+.intro { display: none; }
+.intro-on .intro {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  background: var(--text);
+  color: var(--bg);
+  cursor: pointer;
+  transition: transform 0.8s cubic-bezier(0.76, 0, 0.24, 1);
+}
+.intro-on body { overflow: hidden; }
+.intro.leave { transform: translateY(-100%); }
+
+.intro-word {
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-size: clamp(2.6rem, 8vw, 5rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+}
+.intro-dot {
+  width: 0.2em;
+  height: 0.2em;
+  border-radius: 50%;
+  background: var(--accent);
+  flex-shrink: 0;
+}
+#introWord { animation: word-in 0.18s ease-out; }
+#introWord.swap { animation: none; }
+@keyframes word-in {
+  from { opacity: 0; transform: translateY(0.15em); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Hold the hero's entrance until the intro panel starts lifting */
+.intro-playing .hero [style*="--i"] { animation-play-state: paused; }
+
+/* ==========================================================
    Nav
    ========================================================== */
 .nav-wrap {
