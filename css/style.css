@@ -400,11 +400,7 @@ button { font: inherit; color: inherit; }
   background: #fff; object-fit: contain; padding: 6px;
 }
 .xp-logo-fill { padding: 0; background: #000; }
-.xp-logo-mono {
-  display: grid; place-items: center; padding: 0;
-  background: var(--accent); border-color: transparent; color: #fff;
-  font-family: var(--font-display); font-weight: 800; font-size: 1.35rem;
-}
+.xp-logo-tight { padding: 1px; }
 .xp-desc { color: var(--text-2); margin-top: 12px; max-width: 40em; }
 .xp-item.is-current .xp-dates { color: var(--accent); font-weight: 500; }
 
