@@ -114,8 +114,9 @@ button { font: inherit; color: inherit; }
   z-index: 1000;
   display: grid;
   place-items: center;
-  background: var(--text);
-  color: var(--bg);
+  /* Always dark, whatever the site theme */
+  background: #0d0f12;
+  color: #eef0f3;
   cursor: pointer;
   transition: transform 0.8s cubic-bezier(0.76, 0, 0.24, 1);
 }
@@ -132,13 +133,28 @@ button { font: inherit; color: inherit; }
   letter-spacing: -0.03em;
   line-height: 1.2;
 }
+.intro-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 36px;
+}
 .intro-dot {
   width: 0.2em;
   height: 0.2em;
   border-radius: 50%;
-  background: var(--accent);
+  background: #7d92ff;
   flex-shrink: 0;
 }
+.intro-spinner {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2.5px solid rgba(238, 240, 243, 0.14);
+  border-top-color: #7d92ff;
+  animation: spin 0.75s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
 #introWord { animation: word-in 0.18s ease-out; }
 #introWord.swap { animation: none; }
 @keyframes word-in {
