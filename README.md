@@ -8,7 +8,12 @@ A responsive, single-page portfolio website for Adam Hussein, a software enginee
 - Sticky navigation with a mobile menu toggle
 - Smooth scrolling between page sections
 - Light / dark theme toggle (follows system setting by default)
+- Once-per-session intro: "hello" in ten languages rolls past and lands on the name, then the page is revealed around it
+- The hero name waves hello (variable font weight) and reacts to the mouse
+- Project illustrations animate what each project does, only while on screen
+- Live GitHub activity on project cards (latest commit and main language)
 - Live Sydney clock and copy-email button
+- Respects reduced-motion settings: no intro and no animation
 - Active-section highlighting in the nav
 - Sections for About, Experience, Projects, Skills, and Contact
 - Downloadable resume link
@@ -29,11 +34,12 @@ PortfolioWebsite/
 ├── index.html          # Main portfolio page and content
 ├── assets/
 │   ├── adam-hussein-resume.pdf
-│   └── favicon.svg
+│   ├── favicon.svg
+│   └── logos/          # Company and university logos for Experience
 ├── css/
 │   └── style.css       # Layout, responsive styles, and visual design
 ├── js/
-│   └── main.js         # Navigation, active-section highlight, and footer year
+│   └── main.js         # Intro, live animations, navigation, GitHub activity
 └── README.md
 ```
 
