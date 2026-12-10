@@ -1,6 +1,8 @@
 # Adam Hussein - Portfolio Website
 
-A responsive, single-page portfolio website for Adam Hussein, a software engineering student and aspiring software engineer. The site presents personal information, technical skills, selected projects, experience, and contact links in a clean, modern layout with light and dark themes.
+**Live site: [adamhussein.me](https://adamhussein.me)**
+
+A responsive, single-page portfolio for Adam Hussein, a software engineering student at UTS. It covers experience, projects, skills and contact details, with light and dark themes.
 
 ## Features
 
@@ -18,7 +20,7 @@ A responsive, single-page portfolio website for Adam Hussein, a software enginee
 - Sections for About, Experience, Projects, Skills, and Contact
 - Downloadable resume link
 - Automatic copyright year in the footer
-- No build tools, frameworks, or package installation required
+- No build step or framework: the files are served exactly as they are
 
 ## Tech Stack
 
@@ -43,18 +45,20 @@ PortfolioWebsite/
 │   └── style.css       # Layout, responsive styles, and visual design
 ├── js/
 │   └── main.js         # Intro, live animations, navigation, GitHub activity
+├── CNAME               # Custom domain for GitHub Pages
+├── package.json        # Local dev server only
 └── README.md
 ```
 
 ## Run Locally
 
+```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-
+```
 
 Then visit [http://localhost:3001](http://localhost:3001).
+
+## Deployment
+
+GitHub Pages serves the `main` branch at [adamhussein.me](https://adamhussein.me), so every push to `main` goes live. Browsers cache `style.css` and `main.js`, so bump the `?v=` number on their links in `index.html` whenever you change either file.
