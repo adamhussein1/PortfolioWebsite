@@ -283,6 +283,20 @@ if ('IntersectionObserver' in window) {
   document.querySelectorAll('.project-art').forEach((el) => artObserver.observe(el));
 }
 
+// Demo servers on free hosting sleep when idle. Wake them as soon as someone heads
+// for the demo, so they're ready by the time the visitor has signed up.
+document.querySelectorAll('[data-wake]').forEach((link) => {
+  let woken = false;
+  const wake = () => {
+    if (woken) return;
+    woken = true;
+    link.dataset.wake.split(' ').forEach((url) => {
+      fetch(url, { mode: 'no-cors', cache: 'no-store' }).catch(() => {});
+    });
+  };
+  ['pointerenter', 'focus', 'click'].forEach((type) => link.addEventListener(type, wake));
+});
+
 // Copy email
 const copyBtn = document.getElementById('copyEmail');
 copyBtn.addEventListener('click', async () => {
