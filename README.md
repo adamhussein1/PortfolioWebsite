@@ -10,7 +10,7 @@ A responsive, single-page portfolio for Adam Hussein, a software engineering stu
 - Sticky navigation with a mobile menu toggle
 - Smooth scrolling between page sections
 - Light / dark theme toggle (follows system setting by default)
-- Once-per-session intro: "hello" in ten languages rolls past and lands on the name, then the page is revealed around it
+- Once-per-session intro: the first name rolls through "hello" in five languages like a departures board, then lands on the name. It plays in place, so the page is usable straight away
 - The hero name waves hello (variable font weight) and reacts to the mouse
 - Project illustrations animate what each project does, only while on screen
 - Live GitHub activity on project cards (latest commit and main language)

@@ -115,56 +115,28 @@ button { font: inherit; color: inherit; }
 }
 
 /* ==========================================================
-   Intro: greetings roll past in a reel pinned to where the hero
-   name sits, land on the name, then the curtain lifts
+   Intro, once per session: the first name is a slot that rolls
+   through greetings like a departures board, then lands on the name.
+   It plays in place, so the page can be read and scrolled throughout.
    ========================================================== */
-.intro { display: none; }
-.intro-on .intro {
-  position: fixed;
-  inset: 0;
-  z-index: 1000;
+/* Until the script takes over, keep the name hidden so it doesn't flash before "Hello".
+   If the script never runs, show it anyway. */
+.intro-on .hero-name .name-line { opacity: 0; animation: intro-failsafe 0s linear 2.5s forwards; }
+@keyframes intro-failsafe { to { opacity: 1; } }
+
+.slot {
   display: block;
-  /* Always dark, whatever the site theme */
-  background: #0d0f12;
-  color: #eef0f3;
-  cursor: pointer;
-  clip-path: inset(0 0 0 0);
-  transition: clip-path 0.85s cubic-bezier(0.76, 0, 0.24, 1);
-  /* Failsafe: if the script never runs, get out of the way */
-  animation: intro-failsafe 0.4s ease 6s forwards;
+  /* Clip above and below the line only, leaving room for accents and descenders */
+  clip-path: inset(-0.14em -100vw -0.3em -100vw);
 }
-@keyframes intro-failsafe { to { opacity: 0; visibility: hidden; } }
-.intro.leave { clip-path: inset(0 0 100% 0); }
-
-.intro-reel,
-.intro-ring { opacity: 0; transition: opacity 0.3s ease; }
-.intro.is-ready .intro-reel,
-.intro.is-ready .intro-ring { opacity: 1; }
-
-.intro-reel { position: absolute; left: var(--reel-x, 28px); top: var(--reel-y, 30vh); }
-.intro-col { position: absolute; left: 0; top: 0; will-change: transform; }
-.intro-row {
+.slot-reel { display: block; position: relative; }
+.slot-word {
   position: absolute;
   left: 0;
-  top: calc(var(--n) * var(--row-h, 100px));
+  top: calc(var(--k) * -1.5em); /* stacked above the name; keep in step with PITCH in main.js */
   white-space: nowrap;
-  opacity: 0;
+  color: var(--accent);
 }
-
-.intro-ring {
-  position: absolute;
-  left: var(--reel-x, 28px);
-  bottom: clamp(28px, 7vh, 64px);
-  transform: rotate(-90deg);
-}
-.intro-ring circle { fill: none; stroke-width: 2.5; }
-.intro-ring-track { stroke: rgba(238, 240, 243, 0.14); }
-.intro-ring-fill { stroke: #7d92ff; stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 100; }
-
-/* While the intro plays: no scrolling, and the hero waits for the curtain */
-html { scrollbar-gutter: stable; }
-.intro-lock body { overflow: hidden; }
-.intro-lock .hero [style*="--i"] { animation-play-state: paused; }
 
 /* ==========================================================
    Nav
@@ -272,9 +244,7 @@ html { scrollbar-gutter: stable; }
   font-size: 0.9rem; color: var(--text-2);
 }
 
-/* The intro reel uses identical type, so its last frame lines up with the real name */
-.hero-name,
-.intro-row {
+.hero-name {
   font-family: var(--font-display);
   font-size: clamp(3.6rem, 10vw, 7.6rem);
   font-weight: 800;
@@ -350,7 +320,7 @@ html { scrollbar-gutter: stable; }
   from { opacity: 0; transform: translateY(14px); }
   to { opacity: 1; transform: none; }
 }
-/* When the intro lands on the name, the name is already in place: don't animate it in again */
+/* When the intro plays, it brings the name in itself */
 .intro-on .hero .hero-name,
 .intro-ran .hero .hero-name { animation: none; }
 

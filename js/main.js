@@ -2,7 +2,7 @@ const root = document.documentElement;
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // Split the hero name into letters so each one can animate its weight.
-// The intro builds its last two rows from these same lines, so it lands on identical type.
+// The intro rolls the first line's letters into place, so it lands on identical type.
 const heroName = document.getElementById('heroName');
 heroName.querySelectorAll('.name-line').forEach((line) => {
   const text = line.textContent.trim();
@@ -69,145 +69,87 @@ function enableNameLens() {
   return measure;
 }
 
+// waveDelay: when to wave once the name has arrived, or null to skip the wave
 function heroReady(waveDelay) {
   if (reduceMotion) return;
   const measureLens = enableNameLens();
   setTimeout(() => {
     measureLens(); // the name has finished arriving, so measure it before it moves again
-    waveName();
-  }, waveDelay);
-  heroName.addEventListener('click', waveName); // a tap or click waves again
+    if (waveDelay !== null) waveName();
+  }, waveDelay ?? 0);
+  heroName.addEventListener('click', waveName); // a tap or click waves
 }
 
-// Intro: greetings roll past in a reel pinned exactly where the hero name sits,
-// the reel lands on the name, then the dark curtain lifts and the page assembles around it
-const intro = document.getElementById('intro');
-if (intro && root.classList.contains('intro-on')) playIntro();
+// Intro, once per session (see the script in <head>): the first name is a slot that says hello
+// in a few languages, rolling up like a departures board, then lands on "Adam" as "Hussein"
+// rises in. It plays in place, so the page can be read and scrolled the whole time.
+if (root.classList.contains('intro-on')) playIntro();
 else heroReady(900); // after the hero's own entrance
 
 function playIntro() {
-  const reel = document.getElementById('introReel');
-  const ring = document.getElementById('introRing');
-  const greetings = ['Hello', 'Bonjour', 'Hola', 'Ciao', 'Hallo', 'Olá', 'नमस्ते', 'こんにちは', '안녕하세요', 'مرحبا'];
+  const greetings = ['Hello', 'Hola', 'नमस्ते', '你好', 'مرحبا'];
+  const PITCH = 1.5; // em between rows; keep in step with .slot-word in style.css
+  const [first, last] = heroName.querySelectorAll('.name-line');
 
-  const col = document.createElement('div');
-  col.className = 'intro-col';
-  const rows = greetings.map((word) => {
-    const row = document.createElement('div');
-    row.className = 'intro-row';
+  // first > slot (clips above and below) > reel (moves) > greetings stacked above, then the name
+  const slot = document.createElement('span');
+  slot.className = 'slot';
+  const reel = document.createElement('span');
+  reel.className = 'slot-reel';
+  greetings.forEach((word, i) => {
+    const row = document.createElement('span');
+    row.className = 'slot-word';
     row.textContent = word;
-    return row;
+    row.style.setProperty('--k', greetings.length - i);
+    reel.append(row);
   });
-  heroName.querySelectorAll('.name-line').forEach((line) => {
-    const row = document.createElement('div');
-    row.className = 'intro-row';
-    row.innerHTML = line.innerHTML;
-    rows.push(row);
-  });
-  rows.forEach((row, i) => { row.style.setProperty('--n', i); col.append(row); });
-  reel.append(col);
+  const name = document.createElement('span');
+  name.append(...first.childNodes);
+  reel.append(name);
+  slot.append(reel);
+  first.append(slot);
 
-  intro.style.animation = 'none'; // the script is in charge now, so drop the CSS failsafe
-  root.classList.add('intro-ran', 'intro-lock');
-
-  // Pin the reel to wherever the name is (fonts loading or a resize can move it)
-  let rowH = 100;
-  let pinned = '';
-  const pin = () => {
-    const r = heroName.getBoundingClientRect();
-    const onScreen = r.top >= 0 && r.bottom <= window.innerHeight;
-    rowH = r.height / 2;
-    const key = `${r.left}|${onScreen ? r.top : window.innerHeight * 0.3}|${rowH}`;
-    if (key === pinned) return;
-    pinned = key;
-    const [x, y] = key.split('|');
-    intro.style.setProperty('--reel-x', `${x}px`);
-    intro.style.setProperty('--reel-y', `${y}px`);
-    intro.style.setProperty('--row-h', `${rowH}px`);
-  };
-
-  // Timeline (ms): hold "Hello", tick through the greetings, then settle onto the name
-  const easeOut = (x) => 1 - Math.pow(1 - x, 3);
-  const easeLand = (x) => 1 - Math.pow(1 - x, 4);
-  const steps = [];
-  let t = 420;
-  [140, 130, 120, 115, 115, 120, 130, 145, 165].forEach((gap, k) => {
-    steps.push({ at: t, dur: Math.min(gap - 10, 125), from: k, ease: easeOut });
-    t += gap;
-  });
-  t += 100;
-  steps.push({ at: t, dur: 600, from: greetings.length - 1, ease: easeLand });
-  const nameAt = t + 240;   // "Hussein" comes up as the reel settles
-  const leaveAt = t + 860;
-
-  const position = (ms) => {
-    let p = 0;
-    for (const s of steps) {
-      if (ms < s.at) break;
-      p = s.from + s.ease(Math.min(1, (ms - s.at) / s.dur));
-    }
-    return p;
-  };
-  // Brightness by distance from the focus line: a short trail above and below
-  const trail = (d) => (d < 1 ? 1 - 0.76 * d : d < 2 ? 0.24 - 0.14 * (d - 1) : d < 3 ? 0.1 * (3 - d) : 0);
-
-  const render = (ms) => {
-    const p = position(ms);
-    const reveal = easeOut(Math.min(1, Math.max(0, (ms - nameAt) / 320)));
-    rows.forEach((row, i) => {
-      let o = trail(Math.abs(i - p));
-      o = i >= greetings.length ? o + (1 - o) * reveal : o * (1 - reveal);
-      row.style.opacity = o.toFixed(3);
-    });
-    col.style.transform = `translate3d(0, ${(-p * rowH).toFixed(2)}px, 0)`;
-    ring.style.strokeDashoffset = (100 - 100 * Math.min(1, p / greetings.length)).toFixed(2);
-  };
-
-  let fontsLoaded = !document.fonts;
-  if (document.fonts) {
-    Promise.race([
-      document.fonts.load('800 1em "Bricolage Grotesque"'),
-      new Promise((resolve) => setTimeout(resolve, 2500)),
-    ]).finally(() => { fontsLoaded = true; });
+  // Moves of the reel: [start ms, end ms, row to land on, easing]. Rows count up from the name (0)
+  // to an empty row above "Hello" (greetings.length + 1), where the reel starts.
+  const tick = 'cubic-bezier(0.3, 0.7, 0.2, 1)';
+  const moves = [[60, 300, greetings.length, 'cubic-bezier(0.2, 0.8, 0.2, 1)']]; // "Hello" rises in
+  let t = 440; // and holds for a beat
+  for (let row = greetings.length - 1; row >= 1; row--) {
+    moves.push([t, t + 90, row, tick]);
+    t += 125;
+  }
+  moves.push([t, t + 380, 0, 'cubic-bezier(0.16, 1, 0.3, 1)']); // lands on the name
+  const total = t + 380;
+  const at = (row) => ({ transform: `translateY(${row * PITCH}em)` });
+  let row = greetings.length + 1;
+  const frames = [{ offset: 0, ...at(row) }];
+  for (const [start, end, to, easing] of moves) {
+    frames.push({ offset: start / total, ...at(row), easing });
+    frames.push({ offset: end / total, ...at(to) });
+    row = to;
   }
 
-  let start = 0;
-  let skipped = false;
-  let left = false;
-  const frame = (now) => {
-    if (!start) { start = now; intro.classList.add('is-ready'); }
-    const ms = skipped ? leaveAt : now - start;
-    pin();
-    render(ms);
-    if (ms >= leaveAt && (fontsLoaded || skipped)) leave();
-    else requestAnimationFrame(frame);
-  };
-
-  const leave = () => {
-    if (left) return;
-    left = true;
+  const begin = () => {
+    root.classList.add('intro-ran');
+    root.classList.remove('intro-on'); // the script is in charge now, so drop the CSS failsafe
     try { sessionStorage.setItem('introSeen', '1'); } catch (e) {}
-    col.style.willChange = 'auto';
-    root.classList.remove('intro-lock'); // scrolling back on; the rest of the hero rises in
-    pin();
-    render(leaveAt);
-    intro.classList.add('leave');
-    let done = false;
-    const finish = () => {
-      if (done) return;
-      done = true;
-      root.classList.remove('intro-on');
-      intro.remove();
-      heroReady(60);
-    };
-    intro.addEventListener('transitionend', (e) => { if (e.target === intro) finish(); });
-    setTimeout(finish, 1300); // in case transitionend never fires
+    const roll = reel.animate(frames, { duration: total, fill: 'forwards' });
+    last.animate(
+      [{ opacity: 0, transform: 'translateY(0.3em)' }, { opacity: 1, transform: 'none' }],
+      { duration: 460, delay: t + 120, easing: 'cubic-bezier(0.2, 0.7, 0.2, 1)', fill: 'backwards' },
+    );
+    roll.finished.then(() => {
+      first.replaceChildren(...name.childNodes); // back to plain letters for the hover effect
+      heroReady(null);
+    });
   };
 
-  const skip = () => { skipped = true; };
-  intro.addEventListener('click', skip);
-  document.addEventListener('keydown', skip, { once: true });
-  requestAnimationFrame(frame);
+  // Start once the display font is in (or after a short wait) so the name doesn't change font as it lands
+  if (!document.fonts) return begin();
+  Promise.race([
+    document.fonts.load('800 1em "Bricolage Grotesque"'),
+    new Promise((resolve) => setTimeout(resolve, 600)),
+  ]).then(begin, begin);
 }
 
 const navWrap = document.querySelector('.nav-wrap');
