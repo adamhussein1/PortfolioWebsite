@@ -648,6 +648,10 @@ button { font: inherit; color: inherit; }
    Contact
    ========================================================== */
 .contact {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 360px);
+  gap: clamp(32px, 5vw, 64px);
+  align-items: start;
   padding: clamp(36px, 6vw, 72px);
   background: var(--surface);
   border: 1px solid var(--border);
@@ -681,6 +685,77 @@ button { font: inherit; color: inherit; }
 .contact-links { display: flex; flex-wrap: wrap; gap: 24px; font-weight: 500; color: var(--text-2); }
 .contact-links a:hover { color: var(--text); }
 
+/* Coffee chat: a month view where only the Friday column is live */
+.coffee {
+  padding: 22px 22px 20px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+}
+.coffee-title { font-family: var(--font-display); font-size: 1.5rem; font-weight: 700; letter-spacing: -0.02em; }
+.coffee-sub { margin: 6px 0 18px; font-size: 0.95rem; color: var(--text-2); }
+.coffee-fallback a { font-weight: 600; color: var(--accent); }
+.coffee-app[hidden] { display: none; }
+
+.cal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+.cal-month { font-weight: 600; }
+.cal-nav {
+  display: grid; place-items: center;
+  width: 36px; height: 36px; border-radius: 999px;
+  background: var(--surface); border: 1px solid var(--border);
+  color: var(--text-2); cursor: pointer;
+}
+.cal-nav:hover:not(:disabled) { color: var(--text); border-color: var(--text-3); }
+.cal-nav:disabled { opacity: 0.35; cursor: default; }
+
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  column-gap: 2px;
+  font-size: 0.88rem;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.cal-cell { display: grid; place-items: center; height: 40px; color: var(--text-3); }
+.cal-dow { height: 30px; font-size: 0.75rem; font-weight: 600; }
+/* The Friday column is one tinted band from its heading to its last date */
+.cal-fri { background: var(--accent-soft); }
+.cal-dow.cal-fri { color: var(--accent); border-radius: 12px 12px 0 0; }
+.cal-fri-end { border-radius: 0 0 12px 12px; }
+.cal-day {
+  width: 34px; height: 34px; border-radius: 999px;
+  border: 0; background: none; cursor: pointer;
+  color: var(--accent); font-weight: 700;
+}
+.cal-day:hover { background: var(--surface); }
+.cal-day[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+.cal-off { text-decoration: line-through; }
+
+.coffee-times { min-width: 0; margin: 18px 0 0; padding: 0; border: 0; }
+.coffee-times legend { margin-bottom: 10px; padding: 0; font-size: 0.88rem; color: var(--text-2); }
+.coffee-time-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.coffee-time { position: relative; }
+.coffee-time input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.coffee-time span {
+  display: block; padding: 9px 4px;
+  border: 1px solid var(--border); border-radius: 10px;
+  background: var(--surface);
+  font-size: 0.9rem; font-weight: 500; text-align: center; font-variant-numeric: tabular-nums; white-space: nowrap;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.coffee-time input:hover + span { border-color: var(--text-3); }
+.coffee-time input:checked + span { background: var(--text); border-color: var(--text); color: var(--bg); }
+.coffee-time input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+.coffee-time input:disabled { cursor: default; }
+.coffee-time input:disabled + span { color: var(--text-3); text-decoration: line-through; }
+
+.coffee-when { min-height: 1.5em; margin: 16px 0 12px; font-weight: 600; }
+.coffee-when.is-empty { font-weight: 400; color: var(--text-3); }
+.coffee-send { width: 100%; }
+.coffee-send[aria-disabled="true"] { opacity: 0.4; cursor: not-allowed; }
+.coffee-send[aria-disabled="true"]:hover { background: var(--text); color: var(--bg); }
+.coffee-note { margin-top: 8px; font-size: 0.82rem; color: var(--text-3); text-align: center; }
+
 /* ==========================================================
    Footer
    ========================================================== */
@@ -703,6 +778,8 @@ button { font: inherit; color: inherit; }
   .project-feature { flex-direction: column; }
   .project-feature .project-art { flex: none; min-height: 0; height: 200px; border-right: 0; border-bottom: 1px solid var(--border); }
   .project-feature .project-body { padding: 24px 26px 26px; }
+  .contact { grid-template-columns: 1fr; }
+  .coffee { max-width: 440px; }
 }
 
 @media (max-width: 760px) {
@@ -724,6 +801,9 @@ button { font: inherit; color: inherit; }
   .xp-dates { padding-top: 0; }
   .section { padding-top: 48px; padding-bottom: 48px; }
   .footer-inner { flex-direction: column; align-items: center; }
+  .contact { padding: 32px 20px; }
+  .coffee { padding: 20px 16px 18px; }
+  .coffee-time-list { gap: 6px; }
 }
 
 @media (max-width: 400px) {

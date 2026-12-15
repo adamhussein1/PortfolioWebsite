@@ -25,7 +25,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <!-- Bump ?v= whenever style.css or main.js changes so browsers fetch the new file -->
-  <link rel="stylesheet" href="css/style.css?v=12" />
+  <link rel="stylesheet" href="css/style.css?v=13" />
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -370,19 +370,46 @@
     <!-- CONTACT -->
     <section id="contact" class="section container">
       <div class="contact">
-        <h2 class="contact-title">Let's talk</h2>
-        <p class="contact-sub">
-          I'm open to graduate software engineering roles from mid-2027, and always happy to talk about projects.
-          Email is the quickest way to reach me.
-        </p>
-        <div class="email-row">
-          <a class="email" href="mailto:adam.hussein231@gmail.com">adam.hussein231@gmail.com</a>
-          <button class="btn btn-ghost copy-btn" id="copyEmail" data-email="adam.hussein231@gmail.com">Copy email</button>
+        <div class="contact-main">
+          <h2 class="contact-title">Let's talk</h2>
+          <p class="contact-sub">
+            I'm open to graduate software engineering roles from mid-2027, and always happy to talk about projects.
+            Email is the quickest way to reach me.
+          </p>
+          <div class="email-row">
+            <a class="email" href="mailto:adam.hussein231@gmail.com">adam.hussein231@gmail.com</a>
+            <button class="btn btn-ghost copy-btn" id="copyEmail" data-email="adam.hussein231@gmail.com">Copy email</button>
+          </div>
+          <div class="contact-links">
+            <a href="https://github.com/adamhussein1" target="_blank" rel="noopener">GitHub</a>
+          </div>
         </div>
-        <div class="contact-links">
-          <a href="https://github.com/adamhussein1" target="_blank" rel="noopener">GitHub</a>
-          <a href="mailto:adam.hussein231@gmail.com?subject=Coffee%20chat">Set up a coffee chat</a>
-        </div>
+
+        <section class="coffee" id="coffee" aria-labelledby="coffeeTitle">
+          <h3 class="coffee-title" id="coffeeTitle">Coffee chat</h3>
+          <p class="coffee-sub">I keep Fridays free for coffee chats, in Sydney or on a video call. Pick a time and I'll confirm by email.</p>
+          <!-- Shown if the script doesn't run; the script swaps in the calendar -->
+          <p class="coffee-fallback"><a href="mailto:adam.hussein231@gmail.com?subject=Coffee%20chat">Email me to set up a Friday coffee chat</a></p>
+          <div class="coffee-app" id="coffeeApp" hidden>
+            <div class="cal-head">
+              <button class="cal-nav" id="calPrev" type="button" aria-label="Previous month">
+                <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+              <p class="cal-month" id="calMonth" aria-live="polite"></p>
+              <button class="cal-nav" id="calNext" type="button" aria-label="Next month">
+                <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+            </div>
+            <div class="cal-grid" id="calGrid"></div>
+            <fieldset class="coffee-times" id="coffeeTimes">
+              <legend id="coffeeLegend"></legend>
+              <div class="coffee-time-list" id="coffeeTimeList"></div>
+            </fieldset>
+            <p class="coffee-when" id="coffeeWhen" aria-live="polite">Pick a time to continue.</p>
+            <a class="btn btn-primary coffee-send" id="coffeeSend" aria-disabled="true">Request by email</a>
+            <p class="coffee-note">Opens your email app with the time filled in.</p>
+          </div>
+        </section>
       </div>
     </section>
   </main>
@@ -394,6 +421,6 @@
     </div>
   </footer>
 
-  <script src="js/main.js?v=13"></script>
+  <script src="js/main.js?v=14"></script>
 </body>
 </html>
