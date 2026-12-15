@@ -267,7 +267,7 @@ const ago = (date) => {
 // GitHub's own colours for the languages these repos are likely to use
 const LANG_COLORS = {
   TypeScript: '#3178c6', JavaScript: '#f1e05a', 'C#': '#178600', C: '#555555', 'C++': '#f34b7d',
-  Java: '#b07219', Python: '#3572a5', Rust: '#dea584', HTML: '#e34c26', CSS: '#663399',
+  Java: '#b07219', Python: '#3572a5', Rust: '#ec6e25', HTML: '#e34c26', CSS: '#663399',
 };
 
 async function fetchRepo(repo, branch) {
@@ -318,7 +318,10 @@ async function loadRepo(el) {
   }
 
   const when = new Date(data.date);
-  const recent = Date.now() - when < 30 * 86400000;
+  // "Updated …" and the latest commit only show on projects marked data-activity, and only
+  // while they're active: after 5 months without a commit, the card shows just its language
+  const showActivity = 'activity' in el.dataset && Date.now() - when < 152 * 86400000;
+  if (!showActivity && !data.lang) return; // nothing to show: leave the line hidden
   el.innerHTML = '';
   if (data.lang) {
     const lang = document.createElement('span');
@@ -328,6 +331,13 @@ async function loadRepo(el) {
     lang.textContent = `${data.lang.name} ${data.lang.pct}%`;
     el.append(lang);
   }
+  if (showActivity) appendActivity(el, data, when);
+  el.hidden = false;
+  el.classList.add('is-in');
+}
+
+function appendActivity(el, data, when) {
+  const recent = Date.now() - when < 30 * 86400000; // green pulsing dot for the last month
   const dot = document.createElement('span');
   dot.className = 'gh-dot' + (recent ? ' is-recent' : '');
   const time = document.createElement('time');
@@ -343,8 +353,6 @@ async function loadRepo(el) {
   link.setAttribute('aria-label', `Latest commit: ${data.message}`);
   el.append(dot, time, link);
   liveTimes.push([time, when]);
-  el.hidden = false;
-  el.classList.add('is-in');
 }
 document.querySelectorAll('.gh-live[data-repo]').forEach((el) => loadRepo(el).catch(() => {}));
 

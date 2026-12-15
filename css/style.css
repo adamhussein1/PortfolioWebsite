@@ -8,7 +8,7 @@
   --border: #e2e2dc;
   --text: #121417;
   --text-2: #55595f;
-  --text-3: #868a90;
+  --text-3: #6b6f75;
   --accent: #2f4cf5;
   --accent-ink: #ffffff;
   --accent-soft: #e8ebff;
@@ -36,7 +36,7 @@
     --border: #262a31;
     --text: #eef0f3;
     --text-2: #a3a8b0;
-    --text-3: #6f747c;
+    --text-3: #8a8f97;
     --accent: #7d92ff;
     --accent-ink: #0d0f12;
     --accent-soft: #1d2340;
@@ -53,7 +53,7 @@
   --border: #262a31;
   --text: #eef0f3;
   --text-2: #a3a8b0;
-  --text-3: #6f747c;
+  --text-3: #8a8f97;
   --accent: #7d92ff;
   --accent-ink: #0d0f12;
   --accent-soft: #1d2340;
@@ -689,6 +689,8 @@ button { font: inherit; color: inherit; }
   padding-top: 12px; padding-bottom: 40px;
   font-size: 0.9rem; color: var(--text-3);
 }
+/* A bigger tap area without moving anything */
+.footer-inner a { padding: 12px 8px; margin: -12px -8px; }
 .footer-inner a:hover { color: var(--text); }
 
 /* ==========================================================
