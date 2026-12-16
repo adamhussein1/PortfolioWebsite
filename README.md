@@ -15,7 +15,7 @@ A responsive, single-page portfolio for Adam Hussein, a software engineering stu
 - Project illustrations animate what each project does, only while on screen
 - Live GitHub info on project cards: main language, plus the latest commit on active projects (`data-activity`, hidden after 5 months without a commit)
 - Live Sydney clock and copy-email button
-- Coffee chat calendar: visitors pick a Friday and a time (Sydney time, shown in their own time zone too), and it opens an email with the request filled in. Times, how far ahead people can book, and blocked dates are in `COFFEE` at the top of that part of `js/main.js`
+- Coffee chat calendar: visitors pick a Friday (today is ringed), a coffee cup fills, steams and gets the date written on it, and the button opens an email asking for that day. How far ahead people can book and blocked dates are in `COFFEE` in `js/main.js`
 - Respects reduced-motion settings: no intro and no animation
 - Active-section highlighting in the nav
 - Sections for About, Experience, Projects, Skills, and Contact

@@ -25,7 +25,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <!-- Bump ?v= whenever style.css or main.js changes so browsers fetch the new file -->
-  <link rel="stylesheet" href="css/style.css?v=13" />
+  <link rel="stylesheet" href="css/style.css?v=14" />
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -386,8 +386,36 @@
         </div>
 
         <section class="coffee" id="coffee" aria-labelledby="coffeeTitle">
-          <h3 class="coffee-title" id="coffeeTitle">Coffee chat</h3>
-          <p class="coffee-sub">I keep Fridays free for coffee chats, in Sydney or on a video call. Pick a time and I'll confirm by email.</p>
+          <div class="coffee-top">
+            <h3 class="coffee-title" id="coffeeTitle">Coffee chat</h3>
+            <!-- Empty until a Friday is picked, then it fills, steams and gets the date written on it -->
+            <svg class="cup" id="coffeeCup" viewBox="0 0 160 146" width="132" height="120" aria-hidden="true">
+              <defs>
+                <clipPath id="cupMouth"><ellipse cx="76" cy="58" rx="45" ry="9.5" /></clipPath>
+                <clipPath id="cupLabelClip"><rect class="cup-label-wipe" x="30" y="84" width="92" height="28" /></clipPath>
+              </defs>
+              <g class="cup-steam">
+                <path style="--d: 0s" d="M62 42c-5-6 5-10 0-16s5-10 0-15" />
+                <path style="--d: 0.9s" d="M76 40c-5-6 5-10 0-16s5-10 0-15" />
+                <path style="--d: 1.8s" d="M90 42c-5-6 5-10 0-16s5-10 0-15" />
+              </g>
+              <ellipse class="cup-saucer" cx="76" cy="134" rx="62" ry="10" />
+              <path class="cup-handle-out" d="M121 72c25-2 25 34-4 34" />
+              <path class="cup-handle-in" d="M121 72c25-2 25 34-4 34" />
+              <path class="cup-body" d="M28 58l8 58c2 12 10 16 22 16h36c12 0 20-4 22-16l8-58z" />
+              <ellipse class="cup-rim" cx="76" cy="58" rx="48" ry="11" />
+              <g clip-path="url(#cupMouth)">
+                <g class="cup-coffee">
+                  <ellipse class="cup-crema" cx="76" cy="58" rx="45" ry="9.5" />
+                  <ellipse class="cup-brew" cx="76" cy="58.6" rx="39" ry="7.6" />
+                  <path class="cup-heart" d="M76 63.4c-5.5-3.1-10-5.5-10-8.3 0-1.8 1.5-3.1 3.4-3.1 2.4 0 4.6 1.4 6.6 3.6 2-2.2 4.2-3.6 6.6-3.6 1.9 0 3.4 1.3 3.4 3.1 0 2.8-4.5 5.2-10 8.3z" />
+                </g>
+              </g>
+              <rect class="cup-stream" x="72.5" y="0" width="7" height="60" rx="3.5" />
+              <text class="cup-label" id="coffeeCupLabel" x="76" y="104" clip-path="url(#cupLabelClip)"></text>
+            </svg>
+          </div>
+          <p class="coffee-sub">I keep Fridays free for coffee chats, in Sydney or on a video call. Pick a Friday and we'll find a time by email.</p>
           <!-- Shown if the script doesn't run; the script swaps in the calendar -->
           <p class="coffee-fallback"><a href="mailto:adam.hussein231@gmail.com?subject=Coffee%20chat">Email me to set up a Friday coffee chat</a></p>
           <div class="coffee-app" id="coffeeApp" hidden>
@@ -401,13 +429,9 @@
               </button>
             </div>
             <div class="cal-grid" id="calGrid"></div>
-            <fieldset class="coffee-times" id="coffeeTimes">
-              <legend id="coffeeLegend"></legend>
-              <div class="coffee-time-list" id="coffeeTimeList"></div>
-            </fieldset>
-            <p class="coffee-when" id="coffeeWhen" aria-live="polite">Pick a time to continue.</p>
+            <p class="coffee-when is-empty" id="coffeeWhen" aria-live="polite">Pick a Friday to continue.</p>
             <a class="btn btn-primary coffee-send" id="coffeeSend" aria-disabled="true">Request by email</a>
-            <p class="coffee-note">Opens your email app with the time filled in.</p>
+            <p class="coffee-note">Opens your email app with the day filled in.</p>
           </div>
         </section>
       </div>
@@ -421,6 +445,6 @@
     </div>
   </footer>
 
-  <script src="js/main.js?v=14"></script>
+  <script src="js/main.js?v=15"></script>
 </body>
 </html>

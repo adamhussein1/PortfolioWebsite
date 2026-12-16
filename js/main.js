@@ -252,13 +252,11 @@ copyBtn.addEventListener('click', async () => {
   }
 });
 
-// Coffee chats: Fridays only. Visitors pick a Friday and a time, and the button opens an email
-// with it filled in. Nothing is stored, so each request is confirmed by hand.
+// Coffee chats: Fridays only. Visitors pick a Friday and the button opens an email asking for
+// it; the time is sorted out over email. Nothing is stored, so each request is confirmed by hand.
 const COFFEE = {
   email: 'adam.hussein231@gmail.com',
-  times: ['10:00', '11:00', '12:00', '13:00', '14:00', '15:00'], // Sydney time
-  weeksAhead: 8,     // how far ahead people can book
-  noticeHours: 24,   // the soonest a time can be requested
+  weeksAhead: 8, // how far ahead people can book
   // Fridays you're not free, as YYYY-MM-DD: public holidays, leave, anything else
   blocked: ['2026-12-25', '2027-01-01', '2027-03-26'],
 };
@@ -266,42 +264,24 @@ const coffeeApp = document.getElementById('coffeeApp');
 if (coffeeApp) setUpCoffee(coffeeApp);
 
 function setUpCoffee(app) {
-  const SYDNEY = 'Australia/Sydney';
-  const fmt = (opts, timeZone = SYDNEY) => new Intl.DateTimeFormat('en-AU', { timeZone, ...opts });
-  const wallClock = fmt({ year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' });
-  const partsOf = (date) => Object.fromEntries(
-    wallClock.formatToParts(date).filter((p) => p.type !== 'literal').map((p) => [p.type, Number(p.value)]),
-  );
+  const fmt = (opts, timeZone = 'UTC') => new Intl.DateTimeFormat('en-AU', { timeZone, ...opts });
   // Calendar days are UTC midnights, so day maths never shifts with the visitor's time zone
   const dayOf = (y, m, d) => new Date(Date.UTC(y, m, d));
   const iso = (day) => day.toISOString().slice(0, 10);
-  // A Sydney clock time on a given day, as a real moment (allows for daylight saving)
-  const sydneyAt = (day, hhmm) => {
-    const [h, min] = hhmm.split(':').map(Number);
-    const want = Date.UTC(day.getUTCFullYear(), day.getUTCMonth(), day.getUTCDate(), h, min);
-    let t = want;
-    for (let i = 0; i < 2; i++) {
-      const p = partsOf(new Date(t));
-      t += want - Date.UTC(p.year, p.month - 1, p.day, p.hour % 24, p.minute);
-    }
-    return new Date(t);
-  };
-  const dateLong = (day) => fmt({ weekday: 'long', day: 'numeric', month: 'long' }, 'UTC').format(day);
-  const timeLabel = (at) => fmt({ hour: 'numeric', minute: '2-digit' }).format(at);
+  const fromIso = (s) => dayOf(Number(s.slice(0, 4)), Number(s.slice(5, 7)) - 1, Number(s.slice(8, 10)));
+  const dateLong = (day) => fmt({ weekday: 'long', day: 'numeric', month: 'long' }).format(day);
+  const dateShort = (day) => `${fmt({ weekday: 'short' }).format(day)} ${day.getUTCDate()} ${fmt({ month: 'short' }).format(day)}`;
 
-  const now = new Date();
-  const today = (({ year, month, day }) => dayOf(year, month - 1, day))(partsOf(now));
-  const soonest = now.getTime() + COFFEE.noticeHours * 3600000;
-  const slotsFor = (day) => COFFEE.times.map((hhmm) => {
-    const at = sydneyAt(day, hhmm);
-    return { hhmm, at, open: at.getTime() >= soonest };
-  });
+  // Today in Sydney, whatever the visitor's own time zone
+  const p = Object.fromEntries(fmt({ year: 'numeric', month: 'numeric', day: 'numeric' }, 'Australia/Sydney')
+    .formatToParts(new Date()).filter((x) => x.type !== 'literal').map((x) => [x.type, Number(x.value)]));
+  const today = dayOf(p.year, p.month - 1, p.day);
 
-  // Every Friday in the booking window that's free and still has an open time
+  // Every free Friday from tomorrow to the end of the booking window
   const open = new Set();
-  const lastDay = dayOf(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate() + COFFEE.weeksAhead * 7);
-  for (let d = new Date(today); d <= lastDay; d.setUTCDate(d.getUTCDate() + 1)) {
-    if (d.getUTCDay() === 5 && !COFFEE.blocked.includes(iso(d)) && slotsFor(d).some((s) => s.open)) open.add(iso(d));
+  const lastDay = dayOf(p.year, p.month - 1, p.day + COFFEE.weeksAhead * 7);
+  for (let d = dayOf(p.year, p.month - 1, p.day + 1); d <= lastDay; d.setUTCDate(d.getUTCDate() + 1)) {
+    if (d.getUTCDay() === 5 && !COFFEE.blocked.includes(iso(d))) open.add(iso(d));
   }
 
   const fallback = document.querySelector('.coffee-fallback');
@@ -316,57 +296,66 @@ function setUpCoffee(app) {
   const monthLabel = document.getElementById('calMonth');
   const prev = document.getElementById('calPrev');
   const next = document.getElementById('calNext');
-  const legend = document.getElementById('coffeeLegend');
-  const list = document.getElementById('coffeeTimeList');
   const when = document.getElementById('coffeeWhen');
   const send = document.getElementById('coffeeSend');
+  const cup = document.getElementById('coffeeCup');
+  const cupLabel = document.getElementById('coffeeCupLabel');
 
-  const firstOpen = [...open][0];
-  let picked = firstOpen;   // the chosen Friday, as YYYY-MM-DD
-  let slot = null;          // the chosen time on it
+  let picked = null; // the chosen Friday, as YYYY-MM-DD
   const firstMonth = dayOf(today.getUTCFullYear(), today.getUTCMonth(), 1);
   const lastMonth = dayOf(lastDay.getUTCFullYear(), lastDay.getUTCMonth(), 1);
-  let view = dayOf(Number(firstOpen.slice(0, 4)), Number(firstOpen.slice(5, 7)) - 1, 1);
+  const firstOpen = fromIso([...open][0]);
+  let view = dayOf(firstOpen.getUTCFullYear(), firstOpen.getUTCMonth(), 1);
 
-  const cell = (cls, text) => {
-    const el = document.createElement('span');
-    el.className = `cal-cell ${cls}`;
-    el.textContent = text;
-    el.setAttribute('aria-hidden', 'true');
-    return el;
-  };
+  const replay = (cls) => { cup.classList.remove(cls); void cup.getBoundingClientRect(); cup.classList.add(cls); };
 
   const renderMonth = () => {
     const y = view.getUTCFullYear();
     const m = view.getUTCMonth();
-    monthLabel.textContent = fmt({ month: 'long', year: 'numeric' }, 'UTC').format(view);
+    monthLabel.textContent = fmt({ month: 'long', year: 'numeric' }).format(view);
     prev.disabled = view <= firstMonth;
     next.disabled = view >= lastMonth;
 
     const lead = (view.getUTCDay() + 6) % 7; // weeks start on Monday
     const days = dayOf(y, m + 1, 0).getUTCDate();
     const weeks = Math.ceil((lead + days) / 7);
-    const cells = ['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((d, i) => cell(`cal-dow${i === 4 ? ' cal-fri' : ''}`, d));
+    const cells = ['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((d, i) => {
+      const el = document.createElement('span');
+      el.className = `cal-cell cal-dow${i === 4 ? ' cal-fri' : ''}`;
+      el.textContent = d;
+      el.setAttribute('aria-hidden', 'true');
+      return el;
+    });
     for (let i = 0; i < weeks * 7; i++) {
       const date = i - lead + 1;
       const friday = i % 7 === 4;
-      const inMonth = date >= 1 && date <= days;
-      let el;
-      if (friday && inMonth && open.has(iso(dayOf(y, m, date)))) {
+      const el = document.createElement('span');
+      el.className = 'cal-cell';
+      if (date >= 1 && date <= days) {
         const day = dayOf(y, m, date);
-        el = document.createElement('span');
-        el.className = 'cal-cell';
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'cal-day';
-        btn.textContent = date;
-        btn.dataset.day = iso(day);
-        btn.setAttribute('aria-label', dateLong(day));
-        btn.setAttribute('aria-pressed', String(iso(day) === picked));
-        el.append(btn);
+        if (friday && open.has(iso(day))) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'cal-day';
+          btn.textContent = date;
+          btn.dataset.day = iso(day);
+          btn.setAttribute('aria-label', dateLong(day));
+          btn.setAttribute('aria-pressed', String(iso(day) === picked));
+          el.append(btn);
+        } else if (iso(day) === iso(today)) {
+          const ring = document.createElement('span');
+          ring.className = 'cal-today';
+          ring.textContent = date;
+          ring.title = 'Today';
+          el.append(ring);
+          el.setAttribute('aria-label', `Today, ${dateLong(day)}`);
+        } else {
+          el.textContent = date;
+          el.setAttribute('aria-hidden', 'true');
+        }
+        if (friday && !open.has(iso(day))) { el.classList.add('cal-off'); el.title = el.title || 'Not available'; }
       } else {
-        el = cell(friday && inMonth ? 'cal-off' : '', inMonth ? date : '');
-        if (friday && inMonth) el.title = 'Not available';
+        el.setAttribute('aria-hidden', 'true');
       }
       if (friday) {
         el.classList.add('cal-fri');
@@ -377,74 +366,47 @@ function setUpCoffee(app) {
     grid.replaceChildren(...cells);
   };
 
-  const renderTimes = () => {
-    const [y, m, d] = picked.split('-').map(Number);
-    const day = dayOf(y, m - 1, d);
-    legend.textContent = `Times on ${dateLong(day)}, Sydney time`;
-    list.replaceChildren(...slotsFor(day).map((s) => {
-      const label = document.createElement('label');
-      label.className = 'coffee-time';
-      const input = document.createElement('input');
-      input.type = 'radio';
-      input.name = 'coffee-time';
-      input.value = s.hhmm;
-      input.disabled = !s.open;
-      input.checked = slot === s.hhmm;
-      input.addEventListener('change', () => { slot = s.hhmm; renderChoice(); });
-      const text = document.createElement('span');
-      text.textContent = timeLabel(s.at);
-      label.append(input, text);
-      return label;
-    }));
-  };
-
-  // The chosen time in words, plus the visitor's own time if they're not on Sydney time
-  const choice = () => {
-    if (!slot) return null;
-    const [y, m, d] = picked.split('-').map(Number);
-    const day = dayOf(y, m - 1, d);
-    const at = sydneyAt(day, slot);
-    const text = `${dateLong(day)}, ${timeLabel(at)} Sydney time`;
-    const here = Intl.DateTimeFormat().resolvedOptions().timeZone;
-    const local = fmt({ weekday: 'short', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' }, here).format(at);
-    const sameClock = fmt({ weekday: 'short', hour: 'numeric', minute: '2-digit' }, here).format(at) === fmt({ weekday: 'short', hour: 'numeric', minute: '2-digit' }).format(at);
-    return { day, at, text, local: sameClock ? '' : local };
-  };
-
-  const renderChoice = () => {
-    const c = choice();
-    when.classList.toggle('is-empty', !c);
-    when.textContent = c ? `${c.text}${c.local ? ` (${c.local} for you)` : ''}` : 'Pick a time to continue.';
-    send.setAttribute('aria-disabled', String(!c));
-    if (!c) { send.removeAttribute('href'); return; }
+  const choose = (dayIso) => {
+    picked = dayIso;
+    const day = fromIso(dayIso);
+    grid.querySelectorAll('.cal-day').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.day === dayIso)));
+    when.classList.remove('is-empty');
+    when.textContent = dateLong(day);
+    send.setAttribute('aria-disabled', 'false');
     const body = [
       'Hi Adam,',
       '',
-      `Could we have a coffee chat on ${c.text}?`,
+      `Could we have a coffee chat on ${dateLong(day)}?`,
       '',
+      'Times that suit me:',
       'In person or video call:',
       'A bit about me:',
       '',
       'Thanks,',
     ].join('\n');
-    send.href = `mailto:${COFFEE.email}?subject=${encodeURIComponent(`Coffee chat: ${c.text}`)}&body=${encodeURIComponent(body)}`;
+    send.href = `mailto:${COFFEE.email}?subject=${encodeURIComponent(`Coffee chat: ${dateLong(day)}`)}&body=${encodeURIComponent(body)}`;
+
+    // The cup: write the date on it, and pour the first time round
+    cupLabel.textContent = dateShort(day);
+    replay('is-labelled');
+    if (!cup.classList.contains('is-full')) {
+      cup.classList.add('is-pouring', 'is-full');
+      setTimeout(() => cup.classList.remove('is-pouring'), 1400);
+    }
   };
 
   grid.addEventListener('click', (e) => {
     const btn = e.target.closest('.cal-day');
-    if (!btn) return;
-    picked = btn.dataset.day;
-    slot = null;
-    grid.querySelectorAll('.cal-day').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
-    renderTimes();
-    renderChoice();
+    if (btn && btn.dataset.day !== picked) choose(btn.dataset.day);
   });
   prev.addEventListener('click', () => { view = dayOf(view.getUTCFullYear(), view.getUTCMonth() - 1, 1); renderMonth(); });
   next.addEventListener('click', () => { view = dayOf(view.getUTCFullYear(), view.getUTCMonth() + 1, 1); renderMonth(); });
+  send.addEventListener('click', (e) => {
+    if (!picked) { e.preventDefault(); return; }
+    replay('is-cheers');
+  });
 
   renderMonth();
-  renderTimes();
-  renderChoice();
 }
 
 // Live GitHub activity on project cards (cached for 15 minutes to stay well
