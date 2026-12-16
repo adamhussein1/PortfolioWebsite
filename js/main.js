@@ -252,10 +252,13 @@ copyBtn.addEventListener('click', async () => {
   }
 });
 
-// Coffee chats: Fridays only. Visitors pick a Friday and the button opens an email asking for
-// it; the time is sorted out over email. Nothing is stored, so each request is confirmed by hand.
+// Coffee chats: Fridays only. Visitors pick a Friday, then the button either opens Calendly on
+// that day to choose a time (when a Calendly link is set below) or opens an email asking for it.
 const COFFEE = {
   email: 'adam.hussein231@gmail.com',
+  // Your Calendly event link, e.g. 'https://calendly.com/your-name/coffee-chat'.
+  // Leave it empty ('') and the button sends an email instead.
+  calendly: '',
   weeksAhead: 8, // how far ahead people can book
   // Fridays you're not free, as YYYY-MM-DD: public holidays, leave, anything else
   blocked: ['2026-12-25', '2027-01-01', '2027-03-26'],
@@ -300,6 +303,65 @@ function setUpCoffee(app) {
   const send = document.getElementById('coffeeSend');
   const cup = document.getElementById('coffeeCup');
   const cupLabel = document.getElementById('coffeeCupLabel');
+  const note = document.getElementById('coffeeNote');
+
+  const mailto = (day) => {
+    const body = [
+      'Hi Adam,',
+      '',
+      `Could we have a coffee chat on ${dateLong(day)}?`,
+      '',
+      'Times that suit me:',
+      'In person or video call:',
+      'A bit about me:',
+      '',
+      'Thanks,',
+    ].join('\n');
+    return `mailto:${COFFEE.email}?subject=${encodeURIComponent(`Coffee chat: ${dateLong(day)}`)}&body=${encodeURIComponent(body)}`;
+  };
+
+  // Calendly: only used when COFFEE.calendly is a real calendly.com link
+  const calendly = (() => {
+    try {
+      const url = new URL(COFFEE.calendly);
+      return url.protocol === 'https:' && url.hostname === 'calendly.com' ? url.href : null;
+    } catch {
+      return null;
+    }
+  })();
+  // The booking page for one day: Calendly opens straight onto that date
+  const calendlyDay = (dayIso) => {
+    const url = new URL(calendly);
+    const css = getComputedStyle(root);
+    const hex = (name) => css.getPropertyValue(name).trim().replace('#', '');
+    url.searchParams.set('month', dayIso.slice(0, 7));
+    url.searchParams.set('date', dayIso);
+    url.searchParams.set('hide_gdpr_banner', '1');
+    // The site's colours. Calendly only uses these on its paid plans, so free plans stay white.
+    url.searchParams.set('background_color', hex('--surface'));
+    url.searchParams.set('text_color', hex('--text'));
+    url.searchParams.set('primary_color', hex('--accent'));
+    return url.href;
+  };
+  // Calendly's script is only fetched once someone picks a Friday
+  let calendlyScript = null;
+  const loadCalendly = () => {
+    calendlyScript ||= new Promise((resolve, reject) => {
+      const base = 'https://assets.calendly.com/assets/external/widget';
+      const script = Object.assign(document.createElement('script'), { src: `${base}.js`, async: true });
+      script.onload = () => (window.Calendly ? resolve(window.Calendly) : reject(new Error('Calendly missing')));
+      script.onerror = () => { script.remove(); reject(new Error('Calendly blocked')); };
+      document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: `${base}.css` }), script);
+    }).catch((err) => { calendlyScript = null; throw err; }); // let the next try fetch it again
+    return calendlyScript;
+  };
+
+  if (calendly) {
+    document.querySelector('.coffee-sub').textContent =
+      'I keep Fridays free for coffee chats, in Sydney or on a video call. Pick a Friday, then choose a time that suits you.';
+    send.textContent = 'Choose a time';
+    note.textContent = "Booked through Calendly. You'll get a calendar invite.";
+  }
 
   let picked = null; // the chosen Friday, as YYYY-MM-DD
   const firstMonth = dayOf(today.getUTCFullYear(), today.getUTCMonth(), 1);
@@ -307,7 +369,7 @@ function setUpCoffee(app) {
   const firstOpen = fromIso([...open][0]);
   let view = dayOf(firstOpen.getUTCFullYear(), firstOpen.getUTCMonth(), 1);
 
-  const replay = (cls) => { cup.classList.remove(cls); void cup.getBoundingClientRect(); cup.classList.add(cls); };
+  const replay = (cls, el = cup) => { el.classList.remove(cls); void el.getBoundingClientRect(); el.classList.add(cls); };
 
   const renderMonth = () => {
     const y = view.getUTCFullYear();
@@ -373,18 +435,12 @@ function setUpCoffee(app) {
     when.classList.remove('is-empty');
     when.textContent = dateLong(day);
     send.setAttribute('aria-disabled', 'false');
-    const body = [
-      'Hi Adam,',
-      '',
-      `Could we have a coffee chat on ${dateLong(day)}?`,
-      '',
-      'Times that suit me:',
-      'In person or video call:',
-      'A bit about me:',
-      '',
-      'Thanks,',
-    ].join('\n');
-    send.href = `mailto:${COFFEE.email}?subject=${encodeURIComponent(`Coffee chat: ${dateLong(day)}`)}&body=${encodeURIComponent(body)}`;
+    if (calendly) {
+      send.href = calendlyDay(dayIso); // only followed if the booking window can't open
+      loadCalendly().catch(() => {}); // fetch it now so the booking window opens ready
+    } else {
+      send.href = mailto(day);
+    }
 
     // The cup: write the date on it, and pour the first time round
     cupLabel.textContent = dateShort(day);
@@ -401,10 +457,88 @@ function setUpCoffee(app) {
   });
   prev.addEventListener('click', () => { view = dayOf(view.getUTCFullYear(), view.getUTCMonth() - 1, 1); renderMonth(); });
   next.addEventListener('click', () => { view = dayOf(view.getUTCFullYear(), view.getUTCMonth() + 1, 1); renderMonth(); });
+  // The booking window: the chosen Friday and a copy of the cup on top, Calendly underneath
+  const booking = document.getElementById('booking');
+  const bookingCup = document.getElementById('bookingCup');
+  const bookingTitle = document.getElementById('bookingTitle');
+  const bookingSub = document.getElementById('bookingSub');
+  const bookingBody = document.getElementById('bookingBody');
+  let opened = 0; // counts openings, so a slow load can't fill a window opened since
+  let booked = false;
+
+  // Copy the cup as it is now (full, date on it), renaming ids so they don't clash with the original
+  const copyCup = () => {
+    const copy = cup.cloneNode(true);
+    copy.removeAttribute('id');
+    copy.classList.remove('is-cheers');
+    copy.querySelectorAll('[id]').forEach((el) => {
+      const old = el.id;
+      el.id = `booking-${old}`;
+      copy.querySelectorAll(`[clip-path="url(#${old})"]`).forEach((ref) => ref.setAttribute('clip-path', `url(#${el.id})`));
+    });
+    bookingCup.replaceChildren(copy);
+  };
+
+  const openBooking = async () => {
+    const run = ++opened;
+    const url = calendlyDay(picked);
+    booked = false;
+    booking.classList.remove('is-booked');
+    bookingTitle.textContent = dateLong(fromIso(picked));
+    bookingSub.textContent = 'Choose a time, then add your name and email to book it.';
+    copyCup();
+    bookingBody.replaceChildren();
+    booking.showModal();
+    replay('is-labelled', bookingCup.firstElementChild); // write the date on again
+    try {
+      const Calendly = await Promise.race([
+        loadCalendly(),
+        new Promise((_, reject) => setTimeout(() => reject(new Error('Calendly timed out')), 10000)),
+      ]);
+      if (run !== opened || !booking.open) return;
+      Calendly.initInlineWidget({ url, parentElement: bookingBody });
+    } catch {
+      if (run !== opened || !booking.open) return;
+      const fail = document.createElement('div');
+      fail.className = 'booking-fail';
+      const msg = document.createElement('p');
+      msg.textContent = "The booking calendar didn't load. A browser extension may be blocking it.";
+      const link = Object.assign(document.createElement('a'), {
+        className: 'btn btn-primary', href: url, target: '_blank', rel: 'noopener', textContent: 'Open the booking page',
+      });
+      fail.append(msg, link);
+      bookingBody.replaceChildren(fail);
+    }
+  };
+
   send.addEventListener('click', (e) => {
     if (!picked) { e.preventDefault(); return; }
-    replay('is-cheers');
+    if (!calendly) { replay('is-cheers'); return; }
+    if (e.metaKey || e.ctrlKey || e.shiftKey || !booking.showModal) return; // the link opens Calendly itself
+    e.preventDefault();
+    openBooking();
   });
+
+  if (calendly) {
+    document.getElementById('bookingClose').addEventListener('click', () => booking.close());
+    // A click on the dimmed page around the window closes it too
+    booking.addEventListener('click', (e) => { if (e.target === booking) booking.close(); });
+    booking.addEventListener('close', () => {
+      bookingBody.replaceChildren(); // drop Calendly's page so the next opening starts fresh
+      if (!booked) return;
+      when.textContent = "You're booked in. Check your email for the invite.";
+      replay('is-cheers');
+    });
+    // Calendly tells the page when a chat is booked
+    window.addEventListener('message', (e) => {
+      if (e.origin !== 'https://calendly.com' || e.data?.event !== 'calendly.event_scheduled' || !booking.open) return;
+      booked = true;
+      booking.classList.add('is-booked');
+      bookingTitle.textContent = "You're booked in";
+      bookingSub.textContent = 'Calendly has emailed you an invite with the time and details.';
+      replay('is-cheers', bookingCup.firstElementChild);
+    });
+  }
 
   renderMonth();
 }

@@ -803,6 +803,57 @@ button { font: inherit; color: inherit; }
 .coffee-send[aria-disabled="true"] { opacity: 0.4; cursor: not-allowed; }
 .coffee-send[aria-disabled="true"]:hover { background: var(--text); color: var(--bg); }
 .coffee-note { margin-top: 8px; font-size: 0.82rem; color: var(--text-3); text-align: center; }
+.coffee-note a { color: var(--text-2); text-decoration: underline; text-underline-offset: 2px; }
+.coffee-note a:hover { color: var(--accent); }
+
+/* Booking window: Calendly's booking page for the chosen Friday */
+.booking {
+  width: min(1000px, calc(100vw - 48px));
+  height: min(800px, calc(100dvh - 48px));
+  max-width: none; max-height: none;
+  margin: auto; padding: 0;
+  background: var(--bg); color: var(--text);
+  border: 1px solid var(--border); border-radius: var(--r-lg);
+  overflow: hidden;
+}
+.booking[open] { display: flex; flex-direction: column; animation: booking-in 0.32s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.booking::backdrop { background: rgb(8 10 14 / 0.55); backdrop-filter: blur(4px); }
+html:has(.booking[open]) { overflow: hidden; }
+.booking-head {
+  display: flex; align-items: center; gap: 16px;
+  padding: 10px 14px 10px 18px;
+  border-bottom: 1px solid var(--border);
+}
+.booking-cup { flex-shrink: 0; width: 84px; }
+.booking-cup .cup { display: block; width: 100%; }
+.booking-text { flex: 1; min-width: 0; }
+.booking-title { font-family: var(--font-display); font-size: 1.35rem; font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; }
+.booking-sub { margin-top: 2px; font-size: 0.92rem; color: var(--text-2); }
+.booking.is-booked .booking-title { color: var(--accent); }
+.booking-close {
+  display: grid; place-items: center; flex-shrink: 0; align-self: flex-start;
+  width: 40px; height: 40px; margin-top: 6px; border-radius: 999px;
+  background: var(--surface); border: 1px solid var(--border);
+  color: var(--text-2); cursor: pointer;
+}
+.booking-close:hover { color: var(--text); border-color: var(--text-3); }
+/* Calendly puts its loading dots behind its page, so this keeps them inside the window */
+.booking-body { position: relative; isolation: isolate; flex: 1; min-height: 0; background: var(--surface); }
+.booking-body iframe { display: block; }
+.booking-fail {
+  display: grid; place-content: center; justify-items: center; gap: 16px;
+  height: 100%; padding: 24px; text-align: center; color: var(--text-2);
+}
+@keyframes booking-in { from { opacity: 0; transform: translateY(14px) scale(0.985); } }
+
+@media (max-width: 760px) {
+  /* Phones: the window takes the whole screen, like Calendly's own */
+  .booking { width: 100vw; height: 100dvh; border: 0; border-radius: 0; }
+  .booking-head { gap: 12px; padding: 8px 10px 8px 14px; }
+  .booking-cup { width: 64px; }
+  .booking-title { font-size: 1.15rem; }
+  .booking-sub { font-size: 0.85rem; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   /* No pouring or rising steam, just the finished cup */
