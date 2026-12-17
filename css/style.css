@@ -682,10 +682,52 @@ button { font: inherit; color: inherit; }
 .email:hover { color: var(--accent); }
 .copy-btn { min-height: 40px; padding: 6px 16px; font-size: 0.9rem; }
 .copy-btn.copied { border-color: var(--ok); color: var(--ok); }
-.contact-links { display: flex; flex-wrap: wrap; gap: 24px; font-weight: 500; color: var(--text-2); }
-.contact-links a:hover { color: var(--text); }
 
-/* Coffee chat: a month view where only the Friday column is live */
+/* Link squares under the email. A square with no link yet (href="") stays hidden */
+.link-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 124px)); gap: 12px; }
+.link-tile {
+  --brand: var(--text);
+  position: relative;
+  display: flex; flex-direction: column; justify-content: flex-end;
+  aspect-ratio: 1; min-width: 0;
+  padding: 14px 14px 13px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+.link-tile[href=""] { display: none; }
+.tile-logo {
+  flex-shrink: 0; margin-bottom: auto; /* top of the square, with the name at the bottom */
+  width: 30px; height: 30px;
+  fill: currentColor; color: var(--text);
+  transition: color 0.2s ease, transform 0.3s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+.tile-arrow { position: absolute; top: 12px; right: 11px; color: var(--text-3); transition: color 0.2s ease, transform 0.2s ease; }
+.tile-name { font-family: var(--font-display); font-size: 1.02rem; font-weight: 700; letter-spacing: -0.01em; line-height: 1.2; }
+.tile-handle { margin-top: 1px; font-size: 0.78rem; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* On hover each square takes its brand colour */
+.link-tile:hover { transform: translateY(-3px); border-color: var(--brand); }
+.link-tile:hover .tile-logo { color: var(--brand); transform: scale(1.1) rotate(-5deg); }
+.link-tile:hover .tile-arrow { color: var(--brand); transform: translate(2px, -2px); }
+.tile-linkedin { --brand: #0a66c2; }
+.tile-calendly { --brand: #006bff; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .tile-linkedin { --brand: #70b5f9; }
+  :root:not([data-theme="light"]) .tile-calendly { --brand: #5c9dff; }
+}
+:root[data-theme="dark"] .tile-linkedin { --brand: #70b5f9; }
+:root[data-theme="dark"] .tile-calendly { --brand: #5c9dff; }
+@media (max-width: 480px) {
+  /* Small squares on phones: just the logo and the name */
+  .link-tile { padding: 11px; }
+  .tile-logo { width: 26px; height: 26px; }
+  .tile-arrow { top: 9px; right: 8px; }
+  .tile-name { font-size: 0.95rem; }
+  .tile-handle { display: none; }
+}
+
+/* Coffee chat: a month view where only the chat day's column is live */
 .coffee {
   padding: 18px 22px 20px;
   background: var(--bg);
@@ -729,7 +771,7 @@ button { font: inherit; color: inherit; }
 .cup-stream { transform-box: fill-box; transform: scaleY(0); }
 .cup-label-wipe { transform-box: fill-box; transform-origin: left center; transform: scaleX(0); }
 
-/* A Friday is picked: pour, fill, bloom the heart, then steam */
+/* A day is picked: pour, fill, bloom the heart, then steam */
 .cup.is-pouring .cup-stream { animation: cup-pour 1.25s cubic-bezier(0.4, 0, 0.3, 1) forwards; }
 .cup.is-full .cup-coffee { transform: none; opacity: 1; }
 .cup.is-full .cup-heart { transform: none; }
@@ -776,10 +818,10 @@ button { font: inherit; color: inherit; }
 }
 .cal-cell { display: grid; place-items: center; height: 40px; color: var(--text-3); }
 .cal-dow { height: 30px; font-size: 0.75rem; font-weight: 600; }
-/* The Friday column is one tinted band from its heading to its last date */
-.cal-fri { background: var(--accent-soft); }
-.cal-dow.cal-fri { color: var(--accent); border-radius: 12px 12px 0 0; }
-.cal-fri-end { border-radius: 0 0 12px 12px; }
+/* The chat day's column is one tinted band from its heading to its last date */
+.cal-band { background: var(--accent-soft); }
+.cal-dow.cal-band { color: var(--accent); border-radius: 12px 12px 0 0; }
+.cal-band-end { border-radius: 0 0 12px 12px; }
 .cal-day {
   width: 34px; height: 34px; border-radius: 999px;
   border: 0; background: none; cursor: pointer;
@@ -806,7 +848,7 @@ button { font: inherit; color: inherit; }
 .coffee-note a { color: var(--text-2); text-decoration: underline; text-underline-offset: 2px; }
 .coffee-note a:hover { color: var(--accent); }
 
-/* Booking window: Calendly's booking page for the chosen Friday */
+/* Booking window: Calendly's booking page for the chosen day */
 .booking {
   width: min(1000px, calc(100vw - 48px));
   height: min(800px, calc(100dvh - 48px));

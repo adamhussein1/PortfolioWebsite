@@ -252,16 +252,15 @@ copyBtn.addEventListener('click', async () => {
   }
 });
 
-// Coffee chats: Fridays only. Visitors pick a Friday, then the button either opens Calendly on
-// that day to choose a time (when a Calendly link is set below) or opens an email asking for it.
+// Coffee chats, one day a week. Visitors pick a day, then the button opens Calendly on that day to
+// choose a time, or, until a Calendly link is set, an email asking for that day.
+// The Calendly link lives on the Calendly square in the contact section of index.html.
 const COFFEE = {
   email: 'adam.hussein231@gmail.com',
-  // Your Calendly event link, e.g. 'https://calendly.com/your-name/coffee-chat'.
-  // Leave it empty ('') and the button sends an email instead.
-  calendly: '',
+  weekday: 4, // the day you're free: 1 Monday, 2 Tuesday, 3 Wednesday, 4 Thursday, 5 Friday
   weeksAhead: 8, // how far ahead people can book
-  // Fridays you're not free, as YYYY-MM-DD: public holidays, leave, anything else
-  blocked: ['2026-12-25', '2027-01-01', '2027-03-26'],
+  // Days you're not free, as YYYY-MM-DD: public holidays, leave, anything else
+  blocked: [],
 };
 const coffeeApp = document.getElementById('coffeeApp');
 if (coffeeApp) setUpCoffee(coffeeApp);
@@ -274,22 +273,24 @@ function setUpCoffee(app) {
   const fromIso = (s) => dayOf(Number(s.slice(0, 4)), Number(s.slice(5, 7)) - 1, Number(s.slice(8, 10)));
   const dateLong = (day) => fmt({ weekday: 'long', day: 'numeric', month: 'long' }).format(day);
   const dateShort = (day) => `${fmt({ weekday: 'short' }).format(day)} ${day.getUTCDate()} ${fmt({ month: 'short' }).format(day)}`;
+  const dayName = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][COFFEE.weekday];
+  const column = (COFFEE.weekday + 6) % 7; // its column in a week that starts on Monday
 
   // Today in Sydney, whatever the visitor's own time zone
   const p = Object.fromEntries(fmt({ year: 'numeric', month: 'numeric', day: 'numeric' }, 'Australia/Sydney')
     .formatToParts(new Date()).filter((x) => x.type !== 'literal').map((x) => [x.type, Number(x.value)]));
   const today = dayOf(p.year, p.month - 1, p.day);
 
-  // Every free Friday from tomorrow to the end of the booking window
+  // Every free chat day from tomorrow to the end of the booking window
   const open = new Set();
   const lastDay = dayOf(p.year, p.month - 1, p.day + COFFEE.weeksAhead * 7);
   for (let d = dayOf(p.year, p.month - 1, p.day + 1); d <= lastDay; d.setUTCDate(d.getUTCDate() + 1)) {
-    if (d.getUTCDay() === 5 && !COFFEE.blocked.includes(iso(d))) open.add(iso(d));
+    if (d.getUTCDay() === COFFEE.weekday && !COFFEE.blocked.includes(iso(d))) open.add(iso(d));
   }
 
   const fallback = document.querySelector('.coffee-fallback');
   if (!open.size) {
-    fallback.firstElementChild.textContent = 'No Fridays are open in the next few weeks. Email me to find a time.';
+    fallback.firstElementChild.textContent = `No ${dayName}s are open in the next few weeks. Email me to find a time.`;
     return;
   }
   fallback.hidden = true;
@@ -320,10 +321,10 @@ function setUpCoffee(app) {
     return `mailto:${COFFEE.email}?subject=${encodeURIComponent(`Coffee chat: ${dateLong(day)}`)}&body=${encodeURIComponent(body)}`;
   };
 
-  // Calendly: only used when COFFEE.calendly is a real calendly.com link
+  // Calendly: only used when the Calendly square has a real calendly.com link
   const calendly = (() => {
     try {
-      const url = new URL(COFFEE.calendly);
+      const url = new URL(document.getElementById('calendlyTile')?.getAttribute('href') || '');
       return url.protocol === 'https:' && url.hostname === 'calendly.com' ? url.href : null;
     } catch {
       return null;
@@ -343,7 +344,7 @@ function setUpCoffee(app) {
     url.searchParams.set('primary_color', hex('--accent'));
     return url.href;
   };
-  // Calendly's script is only fetched once someone picks a Friday
+  // Calendly's script is only fetched once someone picks a day
   let calendlyScript = null;
   const loadCalendly = () => {
     calendlyScript ||= new Promise((resolve, reject) => {
@@ -358,12 +359,12 @@ function setUpCoffee(app) {
 
   if (calendly) {
     document.querySelector('.coffee-sub').textContent =
-      'I keep Fridays free for coffee chats, in Sydney or on a video call. Pick a Friday, then choose a time that suits you.';
+      `I keep ${dayName}s free for coffee chats, in Sydney or on a video call. Pick a ${dayName}, then choose a time that suits you.`;
     send.textContent = 'Choose a time';
     note.textContent = "Booked through Calendly. You'll get a calendar invite.";
   }
 
-  let picked = null; // the chosen Friday, as YYYY-MM-DD
+  let picked = null; // the chosen day, as YYYY-MM-DD
   const firstMonth = dayOf(today.getUTCFullYear(), today.getUTCMonth(), 1);
   const lastMonth = dayOf(lastDay.getUTCFullYear(), lastDay.getUTCMonth(), 1);
   const firstOpen = fromIso([...open][0]);
@@ -383,19 +384,19 @@ function setUpCoffee(app) {
     const weeks = Math.ceil((lead + days) / 7);
     const cells = ['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((d, i) => {
       const el = document.createElement('span');
-      el.className = `cal-cell cal-dow${i === 4 ? ' cal-fri' : ''}`;
+      el.className = `cal-cell cal-dow${i === column ? ' cal-band' : ''}`;
       el.textContent = d;
       el.setAttribute('aria-hidden', 'true');
       return el;
     });
     for (let i = 0; i < weeks * 7; i++) {
       const date = i - lead + 1;
-      const friday = i % 7 === 4;
+      const chatDay = i % 7 === column;
       const el = document.createElement('span');
       el.className = 'cal-cell';
       if (date >= 1 && date <= days) {
         const day = dayOf(y, m, date);
-        if (friday && open.has(iso(day))) {
+        if (chatDay && open.has(iso(day))) {
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = 'cal-day';
@@ -415,13 +416,13 @@ function setUpCoffee(app) {
           el.textContent = date;
           el.setAttribute('aria-hidden', 'true');
         }
-        if (friday && !open.has(iso(day))) { el.classList.add('cal-off'); el.title = el.title || 'Not available'; }
+        if (chatDay && !open.has(iso(day)) && iso(day) !== iso(today)) { el.classList.add('cal-off'); el.title = 'Not available'; }
       } else {
         el.setAttribute('aria-hidden', 'true');
       }
-      if (friday) {
-        el.classList.add('cal-fri');
-        if (i >= (weeks - 1) * 7) el.classList.add('cal-fri-end');
+      if (chatDay) {
+        el.classList.add('cal-band');
+        if (i >= (weeks - 1) * 7) el.classList.add('cal-band-end');
       }
       cells.push(el);
     }
@@ -457,7 +458,7 @@ function setUpCoffee(app) {
   });
   prev.addEventListener('click', () => { view = dayOf(view.getUTCFullYear(), view.getUTCMonth() - 1, 1); renderMonth(); });
   next.addEventListener('click', () => { view = dayOf(view.getUTCFullYear(), view.getUTCMonth() + 1, 1); renderMonth(); });
-  // The booking window: the chosen Friday and a copy of the cup on top, Calendly underneath
+  // The booking window: the chosen day and a copy of the cup on top, Calendly underneath
   const booking = document.getElementById('booking');
   const bookingCup = document.getElementById('bookingCup');
   const bookingTitle = document.getElementById('bookingTitle');
